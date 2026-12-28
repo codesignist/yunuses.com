@@ -1,17 +1,17 @@
 import LabExitLink from "components/atoms/LabExitLink";
 import { experimentMetadata } from "../experimentMetadata";
 import ExperimentSchemas from "../ExperimentSchemas";
-import Camur from "./Camur";
+import Patika from "./Patika";
 
-export const metadata = experimentMetadata("camur");
+export const metadata = experimentMetadata("patika");
 
-export default function CamurPage() {
+export default function PatikaPage() {
   return (
     <main id="main" data-lab-stage className="fixed inset-0 bg-[#07080b]">
-      <ExperimentSchemas slug="camur" />
+      <ExperimentSchemas slug="patika" />
       <LabExitLink />
 
-      <Camur />
+      <Patika />
     </main>
   );
 }

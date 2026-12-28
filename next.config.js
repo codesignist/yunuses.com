@@ -65,7 +65,7 @@ const agentDiscoveryHeaders = [
   },
 ];
 
-// Dragon'un model ve dokuları, Globe ve Çamur'un verisi sabit adlarla duruyor; Next
+// Dragon'un model ve dokuları, Globe ve Patika'nın verisi sabit adlarla duruyor; Next
 // public dosyaları max-age=0 ile verdiği için her ziyarette yeniden
 // soruluyordu. Adlar sürümlenmediği için bir günle sınırlı.
 const labAssetHeaders = [
@@ -106,7 +106,7 @@ module.exports = {
         headers: labAssetHeaders,
       },
       {
-        source: "/lab/camur/:file(.+\\.\\w+)",
+        source: "/lab/patika/:file(.+\\.\\w+)",
         headers: labAssetHeaders,
       },
       // .obj için tanımlı bir tür yok, application/x-tgif ile gidince ne

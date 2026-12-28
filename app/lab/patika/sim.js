@@ -186,7 +186,7 @@ function program(gl, vs, fs) {
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
     const log = gl.getProgramInfoLog(p) || "baglanamadi";
     gl.deleteProgram(p);
-    throw new Error(`camur shader: ${log}`);
+    throw new Error(`patika shader: ${log}`);
   }
   const u = {};
   const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);

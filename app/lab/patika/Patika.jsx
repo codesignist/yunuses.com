@@ -6,7 +6,7 @@ import { hasWebGL2, markWebGL2Unavailable, useWebGL2 } from "lib/webgl";
 import { drawBase, loadMap } from "./map";
 import { createSim } from "./sim";
 
-const VIEWS = { camur: "Çamur", yollar: "Yollar", ikisi: "Karşılaştır" };
+const VIEWS = { mantar: "Mantar", yollar: "Yollar", ikisi: "Karşılaştır" };
 const VIEW_IDS = Object.keys(VIEWS);
 const VIEW_OPTIONS = VIEW_IDS.map((id) => ({ id, label: VIEWS[id] }));
 
@@ -25,14 +25,14 @@ const toAgents = (s, max) => max * (0.08 + 0.92 * (s.density / 100));
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
-export default function Camur() {
+export default function Patika() {
   const stageRef = useRef(null);
   const baseRef = useRef(null);
   const slimeRef = useRef(null);
   const labelRef = useRef(null);
   const apiRef = useRef(null);
   const [status, setStatus] = useState("loading");
-  const [view, setView] = useState("camur");
+  const [view, setView] = useState("mantar");
   const [labels, setLabels] = useState(true);
   const [paused, setPaused] = useState(false);
   const [settings, setSettings] = useState(DEFAULTS);
@@ -146,7 +146,7 @@ export default function Camur() {
           k: cam.k * px,
           ox: ox * px,
           oy: oy * px,
-          roads: live.current.view !== "camur",
+          roads: live.current.view !== "mantar",
         });
       }
 

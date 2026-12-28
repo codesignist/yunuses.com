@@ -1,6 +1,6 @@
-// Çamur haritasının sıkıştırılmış biçimi. OSM'den gelen lon/lat çiftleri 880 KB
+// Patika haritasının sıkıştırılmış biçimi. OSM'den gelen lon/lat çiftleri 880 KB
 // tutuyordu; sahnenin kendi birimine çevrilip farkları tam sayı olarak
-// yazılınca dörtte birine iniyor. Çözen taraf: app/lab/camur/map.js.
+// yazılınca dörtte birine iniyor. Çözen taraf: app/lab/patika/map.js.
 
 // Dünya birimi: harita 2160 x 3120, bir birim yaklaşık 2,5 metre. Sayılar
 // çeyrek birim, yani 60 cm hassasiyetinde.

@@ -1,5 +1,5 @@
-// Kirklareli haritasi: public/lab/camur/data.json'i cozer, vektor katmanlari
-// ekrana ve simulasyonun engel maskesine cizer. Bicim: scripts/_camur-encode.mjs.
+// Kirklareli haritasi: public/lab/patika/data.json'i cozer, vektor katmanlari
+// ekrana ve simulasyonun engel maskesine cizer. Bicim: scripts/_patika-encode.mjs.
 
 const COLORS = {
   land: "#07080b",
@@ -14,12 +14,12 @@ const COLORS = {
   roadMajor: "rgba(168, 206, 255, 0.95)",
 };
 
-// Kopru, dereyi yol genisliginde kesiyor; camur suyu yalniz oradan geciyor.
+// Kopru, dereyi yol genisliginde kesiyor; mantar suyu yalniz oradan geciyor.
 const RIVER_W = 7;
 const BRIDGE_W = 11;
 
 export async function loadMap(signal) {
-  const res = await fetch("/lab/camur/data.json", { signal });
+  const res = await fetch("/lab/patika/data.json", { signal });
   if (!res.ok) throw new Error(`harita ${res.status}`);
   const raw = await res.json();
   const q = raw.q;
@@ -64,7 +64,7 @@ function makeCanvas(w, h) {
   return c;
 }
 
-/** Camurun giremedigi yerler (bina ve su) beyaz, gerisi siyah. */
+/** Mantarin giremedigi yerler (bina ve su) beyaz, gerisi siyah. */
 export function drawMask(map, w, h) {
   const canvas = makeCanvas(w, h);
   const ctx = canvas.getContext("2d");
@@ -171,7 +171,7 @@ export function drawBase(ctx, map, { k, ox, oy, roads }) {
   }
 
   // Veri dikdortgen kesiliyor; kenari sert bir cerceve gibi durmasin diye
-  // zemin rengine sonuyor. Camur katmani da ayni payda sonuyor (sim.js).
+  // zemin rengine sonuyor. Mantar katmani da ayni payda sonuyor (sim.js).
   const f = 90;
   const { width: w, height: h } = map;
   const clear = "rgba(7, 8, 11, 0)";

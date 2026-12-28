@@ -83,7 +83,7 @@ yunuses.com
 │   ├── api
 │   │   └── markdown          # sayfaların markdown karşılığı (proxy.js buraya yönlendirir)
 │   ├── blog                  # blog index + [slug] dinamik sayfa ve yazı OG görseli
-│   ├── lab                   # deneyler: camur, konut, globe, dragon, attractors, flow, 3d-ping-pong
+│   ├── lab                   # deneyler: patika, konut, globe, dragon, attractors, flow, 3d-ping-pong
 │   ├── zero-to-hero          # mini ders sayfası (LessonsMap)
 │   ├── feed.xml              # RSS 2.0 endpoint
 │   ├── feed.json             # JSON Feed 1.1 endpoint
@@ -120,7 +120,7 @@ yunuses.com
 ├── public                    # statik varlıklar (avatar, og-image, favicon, lab dosyaları, vs.)
 ├── scripts
 │   ├── build-globe-data.mjs  # BM şehir nüfusu ve kara maskesinden Globe deneyinin verisini üretir
-│   ├── fetch-camur-data.mjs  # OpenStreetMap'ten Çamur deneyinin haritasını üretir
+│   ├── fetch-patika-data.mjs # OpenStreetMap'ten Patika deneyinin haritasını üretir
 │   ├── generate-favicons.mjs # avatardan favicon ve manifest ikonlarını üretir
 │   └── konut-snapshot.mjs    # Konut deneyinin yedek verisini TCMB'den yeniler
 ├── styles
@@ -134,7 +134,7 @@ yunuses.com
 - **Next.js** (App Router): uygulama çatısı
 - **Tailwind CSS 4**: stil sistemi, koyu/açık tema token'ları
 - **Geist, Geist Mono ve Source Serif 4**: `next/font` ile yüklenen tipografi; serif, yazı başlıkları ve blog metni için
-- **three.js**: Lab'daki Globe, Dragon ve Attractors deneyleri; Flow ve Çamur doğrudan WebGL2 ile yazıldı
+- **three.js**: Lab'daki Globe, Dragon ve Attractors deneyleri; Flow ve Patika doğrudan WebGL2 ile yazıldı
 - **Tabler Icons** (outline): ikonlar inline SVG olarak [components/atoms/icons.js](components/atoms/icons.js) registry'sinde tutulur
 - **remark / remark-gfm / remark-rehype / rehype-raw / rehype-stringify**: Markdown → HTML pipeline'ı; yazının içine yazılan HTML de işlenir
 - **rehype-parse / rehype-remark**: sayfaları ajanlar için markdown'a geri çevirir

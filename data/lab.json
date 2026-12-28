@@ -1,12 +1,12 @@
 [
   {
-    "slug": "camur",
-    "title": "Çamur",
+    "slug": "patika",
+    "title": "Patika",
     "tag": "Simülasyon",
     "date": "2026-12-27",
-    "description": "Beyni olmayan bir canlı, cıvık mantar, Kırklareli haritasında yayılıp mahalleleri birbirine bağlıyor. Binalardan ve derelerden geçemiyor, köprüleri kendisi buluyor. Haritaya yem bırakıp yönünü değiştirebilir, kurduğu ağı gerçek yollarla karşılaştırabilirsin.",
-    "cover": "/lab/covers/camur.webp",
-    "shareImage": "/lab/covers/camur.jpg"
+    "description": "Beyni olmayan bir canlı, cıvık mantar, Kırklareli haritasında kendi patikalarını açıp mahalleleri birbirine bağlıyor. Binalardan ve derelerden geçemiyor, köprüleri kendisi buluyor. Haritaya yem bırakıp yönünü değiştirebilir, kurduğu ağı gerçek yollarla karşılaştırabilirsin.",
+    "cover": "/lab/covers/patika.webp",
+    "shareImage": "/lab/covers/patika.jpg"
   },
   {
     "slug": "konut",
