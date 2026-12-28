@@ -1,15 +1,16 @@
 // OpenStreetMap'ten Kırklareli merkez bbox için bina, su, yol ve mahalle
 // verilerini Overpass API ile çek; çamur (slime mold) simülasyonu için
-// app/lab/camur/data.json'ı yeniden üret.
+// public/lab/camur/data.json'ı yeniden üret.
 //
 // Çalıştır: node scripts/fetch-camur-data.mjs
 
 import fs from "node:fs";
 import path from "node:path";
+import { encodeMap } from "./_camur-encode.mjs";
 
 const BBOX = [41.715, 27.175, 41.785, 27.24]; // [s, w, n, e]
 const OVERPASS_URL = "https://overpass-api.de/api/interpreter";
-const OUT = path.resolve("app/lab/camur/data.json");
+const OUT = path.resolve("public/lab/camur/data.json");
 
 async function overpass(query) {
   const body = "data=" + encodeURIComponent(query);
@@ -17,7 +18,7 @@ async function overpass(query) {
     method: "POST",
     headers: {
       "content-type": "application/x-www-form-urlencoded",
-      "user-agent": "yunuses.com-camur/1.0 (yunuses@gmail.com)",
+      "user-agent": "osm-map-snapshot/1.0",
       accept: "application/json",
     },
     body,
@@ -283,7 +284,8 @@ out body;`;
     bridges,
   };
 
-  fs.writeFileSync(OUT, JSON.stringify(dataset));
+  fs.mkdirSync(path.dirname(OUT), { recursive: true });
+  fs.writeFileSync(OUT, JSON.stringify(encodeMap(dataset)) + "\n");
   const sz = fs.statSync(OUT).size;
   console.log(`\nYazıldı: ${OUT} (${(sz / 1024 / 1024).toFixed(2)} MB)`);
 })();

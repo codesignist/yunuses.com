@@ -1,17 +1,21 @@
 const KBD = "text-[10px] leading-none px-1 py-0.5 rounded border";
 
+const DARK = {
+  bar: "bg-white/5 border-white/10 rounded backdrop-blur-sm",
+  button: "rounded",
+  active: "bg-white/20 text-white",
+  idle: "text-white/65 hover:text-white hover:bg-white/10",
+  kbd: "bg-white/10 border-white/15 text-white/60",
+  kbdActive: "bg-white/10 border-white/15 text-white/60",
+  hint: "border-white/10 text-white/60",
+};
+
 // Koyu sahnede cam, acik sahnede (Globe) beyaz tul; secili dugme acikta
-// murekkep rengi bir dolgu.
+// murekkep rengi bir dolgu. ink: koyu ama altindan parlak renk gecen
+// sahneler (Flow, Camur) icin, cam orada yaziyi okunmaz birakiyordu.
 const TONES = {
-  dark: {
-    bar: "bg-white/5 border-white/10 rounded backdrop-blur-sm",
-    button: "rounded",
-    active: "bg-white/20 text-white",
-    idle: "text-white/65 hover:text-white hover:bg-white/10",
-    kbd: "bg-white/10 border-white/15 text-white/60",
-    kbdActive: "bg-white/10 border-white/15 text-white/60",
-    hint: "border-white/10 text-white/60",
-  },
+  dark: DARK,
+  ink: { ...DARK, bar: "bg-[#0b0d12]/75 border-white/10 rounded backdrop-blur-md" },
   light: {
     bar: "bg-white/80 border-black/[0.07] rounded-lg backdrop-blur-md",
     button: "rounded-md",
