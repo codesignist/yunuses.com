@@ -78,6 +78,7 @@ Site **koyu** ve **açık** olmak üzere iki temayı destekler. Tema sistem terc
 yunuses.com
 ├── app
 │   ├── .well-known
+│   │   ├── ai-catalog.json   # ajanlara sunulan kaynakların listesi (ARD)
 │   │   ├── api-catalog       # makine tarafından okunabilir uçların listesi
 │   │   └── search            # ajanlar için site içi arama, markdown döner
 │   ├── api
