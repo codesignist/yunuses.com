@@ -43,10 +43,10 @@ export default function BlogIndex() {
       <div className="w-full max-w-reading mx-auto">
         <header className="mb-16 max-md:mb-12 animate-fade-in-up">
           <BackLink href="/">Anasayfa</BackLink>
-          <h1 className="font-blog-serif mt-6 text-4xl font-semibold tracking-tight text-fg leading-tight max-md:text-3xl">
+          <h1 className="mt-6 text-4xl font-medium tracking-tight text-fg leading-tight max-md:text-3xl">
             Blog
           </h1>
-          <p className="font-blog-serif mt-3 text-body text-muted italic">
+          <p className="mt-3 text-body text-muted">
             Yazılım, ürün ve süreç üzerine notlar.
           </p>
         </header>
@@ -67,7 +67,7 @@ export default function BlogIndex() {
                 >
                   <PostThumb post={post} />
                   <div className="flex-1 min-w-0">
-                    <h2 className="font-blog-serif text-2xl font-semibold tracking-tight text-fg leading-snug group-hover:text-fg/80 transition-colors max-md:text-xl">
+                    <h2 className="text-2xl font-medium tracking-tight text-fg leading-snug group-hover:text-fg/80 transition-colors max-md:text-xl">
                       {post.title}
                     </h2>
                     <div className="mt-1 flex items-baseline gap-3 text-meta text-faint">
@@ -76,7 +76,7 @@ export default function BlogIndex() {
                       <span>{post.readingTime} dk okuma</span>
                     </div>
                     {post.summary && (
-                      <p className="font-blog-serif mt-3 text-body text-muted">
+                      <p className="mt-3 text-body text-muted">
                         {post.summary}
                       </p>
                     )}

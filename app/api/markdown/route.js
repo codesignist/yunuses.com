@@ -1,12 +1,9 @@
 import { estimateTokens, pageToMarkdown } from "lib/agentMarkdown";
+import { agentFrontMatter } from "lib/agentSearch";
+import { fetchLocalPage } from "lib/localPage";
 import { PATH_HEADER } from "lib/markdownNegotiation";
 
 export const dynamic = "force-dynamic";
-
-// Sayfayi kendi sunucumuzdan cekiyoruz. Public adres uzerinden gitmek
-// Cloudflare'a cikip geri donmek demek: gereksiz bir tur, ustelik proxy'nin
-// kendi markdown cevirisi acilirsa dongu riski var.
-const LOCAL_ORIGIN = `http://127.0.0.1:${process.env.PORT ?? 3000}`;
 
 // Ucu proxy.js cagiriyor ama adres disaridan da erisilebilir. Yolu site
 // icine kilitliyoruz, yoksa elimizde herkese acik bir yonlendirici kalir.
@@ -47,10 +44,7 @@ export async function GET(request) {
 
   let upstream;
   try {
-    upstream = await fetch(`${LOCAL_ORIGIN}${path}`, {
-      headers: { Accept: "text/html" },
-      cache: "no-store",
-    });
+    upstream = await fetchLocalPage(path);
   } catch {
     return markdownResponse("# Sayfa alinamadi\n", { status: 502 });
   }
@@ -61,6 +55,6 @@ export async function GET(request) {
     });
   }
 
-  const markdown = pageToMarkdown(await upstream.text());
+  const markdown = agentFrontMatter + pageToMarkdown(await upstream.text());
   return markdownResponse(markdown, { status: upstream.status });
 }

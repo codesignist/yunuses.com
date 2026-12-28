@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { readStored, useStoredValue, writeStored } from "lib/browserStore";
 
 const BOX_S = 640;
 const BOX_D = 1800;
@@ -29,6 +30,12 @@ const SAFE_MARGIN = 0.88;
 const SPAWN_DURATION = 700;
 const TRAIL_MAX = 8;
 
+// Duvarlardaki ızgara: derinlikte kaç dilim, kenarda kaç kare.
+const GRID_DEPTH = 8;
+const GRID_SIDE = 4;
+// Çarpma kıvılcımı
+const SPARK_LIFE = 420;
+
 // Fizik adımı (ms) ve kare başına en fazla adım. Yavaş cihazda uzun kare bu
 // dilimlere bölünür; top yavaşlamaz, büyük adımda da duvardan kaçmaz.
 const STEP_MS = 33;
@@ -57,29 +64,19 @@ const AI_STUN_MS = 280;
 // =====================================================================
 
 let _audioCtx = null;
-let _audioMuted = false;
 
-// Çerezler tamamen engelliyken localStorage'a bakmak bile hata atıyor;
-// typeof kontrolü de bu yüzden try içinde.
-function loadMutedFromStorage() {
-  try {
-    if (typeof localStorage === "undefined") return false;
-    return localStorage.getItem("pingpong_muted") === "1";
-  } catch {
-    return false;
-  }
+// Ses ve mod tercihi localStorage'da. Hem React (düğmeler) hem ses
+// fonksiyonları aynı yerden okuyor; ayrı bir modül değişkeni tutulmuyor.
+// Çerezler engelliyse tercih bu sekme açık kaldıkça bellekte geçerli.
+const MUTED_KEY = "pingpong_muted";
+const MODE_KEY = "pingpong_mode";
+
+function isMuted() {
+  return readStored(MUTED_KEY) === "1";
 }
 
-function persistMuted(m) {
-  try {
-    if (typeof localStorage === "undefined") return;
-    localStorage.setItem("pingpong_muted", m ? "1" : "0");
-  } catch {}
-}
-
-function setAudioMuted(m) {
-  _audioMuted = m;
-  persistMuted(m);
+function storedMode() {
+  return readStored(MODE_KEY) === MODE_SURVIVAL ? MODE_SURVIVAL : MODE_TIME;
 }
 
 function getAudioCtx() {
@@ -100,7 +97,7 @@ function getAudioCtx() {
 // Bu bedel oyunun ortasında, ilk vuruşta değil, tıklama anında ödensin. Safari
 // de sesi ancak bir user gesture içinde açılan ya da uyanan bağlamla çalıyor.
 function wakeAudio() {
-  if (_audioMuted) return;
+  if (isMuted()) return;
   const ctx = getAudioCtx();
   if (ctx && ctx.state === "suspended") {
     try {
@@ -110,7 +107,7 @@ function wakeAudio() {
 }
 
 function blip(freq, duration, type = "sine", gain = 0.14, glide = 0) {
-  if (_audioMuted) return;
+  if (isMuted()) return;
   const ctx = getAudioCtx();
   if (!ctx) return;
   if (ctx.state === "suspended") {
@@ -426,29 +423,14 @@ export default function PingPong() {
   const [running, setRunning] = useState(false);
   const [gameOver, setGameOver] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [muted, setMuted] = useState(false);
-  const [mode, setMode] = useState(MODE_TIME);
+  // Sunucuda ve hydration'da varsayılanlar (ses açık, süreli mod); hemen
+  // sonra kayıtlı tercih.
+  const muted = useStoredValue(MUTED_KEY) === "1";
+  const mode = useStoredValue(MODE_KEY) === MODE_SURVIVAL ? MODE_SURVIVAL : MODE_TIME;
   const stateRef = useRef(null);
 
-  useEffect(() => {
-    const m = loadMutedFromStorage();
-    _audioMuted = m;
-    setMuted(m);
-    // mod tercihi de hatırlanıyor — hem React hem mutable state'e yansıt
-    try {
-      const saved = localStorage.getItem("pingpong_mode");
-      if (saved === MODE_SURVIVAL || saved === MODE_TIME) {
-        setMode(saved);
-        if (stateRef.current) stateRef.current.mode = saved;
-      }
-    } catch {}
-  }, []);
-
   const switchMode = (m) => {
-    setMode(m);
-    try {
-      localStorage.setItem("pingpong_mode", m);
-    } catch {}
+    writeStored(MODE_KEY, m);
     // HUD canvas tarafı state.mode'a bakıyor — anında senkronize et ve
     // panel arkasındaki sahneyi bir kez yeniden çizdir
     if (stateRef.current) {
@@ -459,8 +441,7 @@ export default function PingPong() {
 
   const toggleMute = () => {
     const next = !muted;
-    setAudioMuted(next);
-    setMuted(next);
+    writeStored(MUTED_KEY, next ? "1" : "0");
     if (!next) wakeAudio();
   };
 
@@ -469,6 +450,11 @@ export default function PingPong() {
     const canvas = canvasRef.current;
     const wrap = wrapRef.current;
     const ctx = canvas.getContext("2d");
+    // Döngünün saati ve kare kimliği. beginRound da saati sıfırladığı için
+    // onu tanımlayan fonksiyonlardan önce duruyorlar. Saat ilk karede
+    // requestAnimationFrame'in zaman damgasıyla başlıyor.
+    let raf = 0;
+    let last = null;
 
     const state = {
       mouse: { x: 0, y: 0 },
@@ -492,20 +478,12 @@ export default function PingPong() {
       ballTrail: [],
       spawnT: 0,
       ripples: [],
+      sparks: [],
       gameTime: 0,
       gameOver: false,
-      // mode başlangıç değeri için localStorage'a bak — overlay arkasındaki
-      // HUD ilk frame'de doğru moda göre çizilsin.
-      mode: (() => {
-        try {
-          const saved =
-            typeof localStorage !== "undefined"
-              ? localStorage.getItem("pingpong_mode")
-              : null;
-          if (saved === MODE_SURVIVAL || saved === MODE_TIME) return saved;
-        } catch {}
-        return MODE_TIME;
-      })(),
+      // Kayıtlı mod: overlay arkasındaki HUD ilk frame'de doğru moda göre
+      // çizilsin.
+      mode: storedMode(),
       lives: SURVIVAL_LIVES,
       bullets: [],
       bulletCooldownT: 0,
@@ -586,6 +564,7 @@ export default function PingPong() {
       setGameOver(false);
       state.speedMult = 1;
       state.ripples.length = 0;
+      state.sparks.length = 0;
       state.ballTrail.length = 0;
       state.bullets.length = 0;
       state.bulletCooldownT = 0;
@@ -672,12 +651,25 @@ export default function PingPong() {
         [-s, -s, z0], [s, -s, z0], [s, s, z0], [-s, s, z0],
         [-s, -s, z1], [s, -s, z1], [s, s, z1], [-s, s, z1],
       ];
-      const mids = [-HALF_D * 0.5, 0, HALF_D * 0.5];
-      for (const z of mids) {
-        const a = z === 0 ? 0.09 : 0.05;
+      // Izgara dört duvarı da kaplıyor; uzaklaştıkça soluyor. Topun hangi
+      // derinlikte olduğu yalnız boyutundan değil, karelerden de okunuyor.
+      for (let i = 1; i < GRID_DEPTH; i++) {
+        const z = z0 + (i / GRID_DEPTH) * BOX_D;
+        const a = 0.11 - 0.06 * (i / GRID_DEPTH) + (i === GRID_DEPTH / 2 ? 0.05 : 0);
         const ring = [[-s, -s, z], [s, -s, z], [s, s, z], [-s, s, z]];
-        for (let i = 0; i < 4; i++) {
-          lineW(ring[i], ring[(i + 1) % 4], `rgba(255,255,255,${a})`, 1);
+        for (let k = 0; k < 4; k++) {
+          lineW(ring[k], ring[(k + 1) % 4], `rgba(170,190,255,${a})`, 1);
+        }
+      }
+      for (let i = 1; i < GRID_SIDE; i++) {
+        const v = -s + (i / GRID_SIDE) * BOX_S;
+        for (const [a, b] of [
+          [[v, -s], [v, -s]],
+          [[v, s], [v, s]],
+          [[-s, v], [-s, v]],
+          [[s, v], [s, v]],
+        ]) {
+          lineW([a[0], a[1], z0], [b[0], b[1], z1], "rgba(170,190,255,0.07)", 1);
         }
       }
       const back = [[4, 5], [5, 6], [6, 7], [7, 4]];
@@ -687,6 +679,58 @@ export default function PingPong() {
       const front = [[0, 1], [1, 2], [2, 3], [3, 0]];
       for (const [a, b] of front)
         lineW(c[a], c[b], "rgba(255,255,255,0.5)", 1.2);
+    }
+
+    // Top bir ışık kaynağı gibi: en yakın duvarlara, uzaklığıyla sönen bir
+    // leke düşürüyor. Lekenin yeri topun duvara izdüşümü.
+    function drawBallLight() {
+      const b = state.ball;
+      const fade = state.spawnT > 0 ? 1 - state.spawnT / SPAWN_DURATION : 1;
+      const walls = [
+        [HALF_S - b.x, (u, v) => [HALF_S, u, v], b.y],
+        [HALF_S + b.x, (u, v) => [-HALF_S, u, v], b.y],
+        [HALF_S - b.y, (u, v) => [u, HALF_S, v], b.x],
+        [HALF_S + b.y, (u, v) => [u, -HALF_S, v], b.x],
+      ];
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (const [dist, at, c] of walls) {
+        const near = Math.pow(Math.max(0, 1 - dist / (BOX_S * 0.85)), 2) * fade;
+        if (near < 0.02) continue;
+        const spread = 70 + dist * 0.45;
+        for (let ring = 10; ring > 0; ring--) {
+          const r = spread * (ring / 10) * 1.6;
+          ctx.beginPath();
+          let started = false;
+          for (let i = 0; i < 28; i++) {
+            const t = (i / 28) * Math.PI * 2;
+            const u = Math.max(-HALF_S, Math.min(HALF_S, c + Math.cos(t) * r));
+            const v = Math.max(-HALF_D, Math.min(HALF_D, b.z + Math.sin(t) * r));
+            const p = project(...at(u, v));
+            if (!p) continue;
+            if (started) ctx.lineTo(p.x, p.y);
+            else ctx.moveTo(p.x, p.y);
+            started = true;
+          }
+          ctx.closePath();
+          ctx.fillStyle = `rgba(255, 196, 92, ${near * 0.036})`;
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawSpark(sp) {
+      const k = sp.t / SPARK_LIFE;
+      const a = project(sp.x, sp.y, sp.z);
+      const b = project(sp.x - sp.vx * 2.2, sp.y - sp.vy * 2.2, sp.z - sp.vz * 2.2);
+      if (!a || !b) return;
+      ctx.strokeStyle = `rgba(${sp.rgb}, ${(1 - k) * 0.9})`;
+      ctx.lineWidth = Math.max(0.6, 2.6 * a.s * (1 - k));
+      ctx.beginPath();
+      ctx.moveTo(b.x, b.y);
+      ctx.lineTo(a.x, a.y);
+      ctx.stroke();
     }
 
     function drawPaddle(cx, cy, cz, rgb, fill, glow) {
@@ -699,7 +743,12 @@ export default function PingPong() {
       const pp = corners.map((c) => project(c[0], c[1], c[2]));
       if (pp.some((p) => !p)) return;
 
-      ctx.fillStyle = `rgba(${rgb}, ${fill})`;
+      // Cam levha: üst köşeden alta doğru açılan ton
+      const sheen = ctx.createLinearGradient(pp[3].x, pp[3].y, pp[1].x, pp[1].y);
+      sheen.addColorStop(0, `rgba(${rgb}, ${Math.min(1, fill * 1.7)})`);
+      sheen.addColorStop(0.5, `rgba(${rgb}, ${fill * 0.8})`);
+      sheen.addColorStop(1, `rgba(${rgb}, ${fill * 0.55})`);
+      ctx.fillStyle = sheen;
       ctx.beginPath();
       ctx.moveTo(pp[0].x, pp[0].y);
       for (let i = 1; i < 4; i++) ctx.lineTo(pp[i].x, pp[i].y);
@@ -864,6 +913,19 @@ export default function PingPong() {
         }
       }
 
+      // Topun çevresindeki hale
+      const c = project(state.ball.x, state.ball.y, state.ball.z);
+      if (c) {
+        const hr = BALL_R * c.s * scale * 3.2;
+        const halo = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, hr);
+        halo.addColorStop(0, `rgba(255, 206, 110, ${0.34 * alpha})`);
+        halo.addColorStop(1, "rgba(255, 206, 110, 0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, hr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       drawBallAt(state.ball.x, state.ball.y, state.ball.z, alpha, scale);
     }
 
@@ -887,6 +949,18 @@ export default function PingPong() {
         maxR: 70 + impactSpeed * 7,
         rgb,
       });
+      // Kıvılcımlar yüzeyden içeri, odaya doğru saçılıyor
+      const inward = { x: -Math.sign(cx), y: -Math.sign(cy), z: -Math.sign(cz) }[axis];
+      const n = Math.round(5 + Math.min(9, impactSpeed * 0.5));
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const side = 2 + Math.random() * 6;
+        const v = [Math.cos(a) * side, Math.sin(a) * side];
+        const out = inward * (1.5 + Math.random() * 5);
+        const [vx, vy, vz] =
+          axis === "x" ? [out, v[0], v[1]] : axis === "y" ? [v[0], out, v[1]] : [v[0], v[1], out];
+        state.sparks.push({ x: cx, y: cy, z: cz, vx, vy, vz, t: Math.random() * 90, rgb });
+      }
     }
 
     function drawRipple(r) {
@@ -969,14 +1043,12 @@ export default function PingPong() {
       }
     }
 
-    let raf = 0;
-    let last = performance.now();
-
     function tick(now) {
       raf = requestAnimationFrame(tick);
       // Süre gerçek geçen zamanla akar; 250 ms sınırı sekmeye dönüşteki
       // büyük boşluk için. Yavaş cihazda tur uzamasın, skorlar
       // karşılaştırılabilir kalsın.
+      if (last === null) last = now;
       const raw = Math.max(0, Math.min(250, now - last));
       last = now;
 
@@ -1261,6 +1333,17 @@ export default function PingPong() {
       state.missFlash *= Math.pow(0.92, t);
       state.scoreFlash *= Math.pow(0.92, t);
 
+      if (state.sparks.length) {
+        for (const sp of state.sparks) {
+          sp.t += dt;
+          sp.x += sp.vx * t;
+          sp.y += sp.vy * t;
+          sp.z += sp.vz * t;
+          sp.vy -= 0.12 * t;
+        }
+        state.sparks = state.sparks.filter((sp) => sp.t < SPARK_LIFE);
+      }
+
       // Ripple yaşlandırma + ölüleri ele
       if (state.ripples.length) {
         for (const rp of state.ripples) rp.t += dt;
@@ -1286,6 +1369,7 @@ export default function PingPong() {
       ctx.fillRect(0, 0, state.width, state.height);
 
       drawBox();
+      if (state.running || state.spawnT > 0) drawBallLight();
 
       const items = [
         {
@@ -1320,6 +1404,9 @@ export default function PingPong() {
       // Ripple'ları doğru z-sıralaması ile listeye kat
       for (const rp of state.ripples) {
         items.push({ z: rp.cz, draw: () => drawRipple(rp) });
+      }
+      for (const sp of state.sparks) {
+        items.push({ z: sp.z, draw: () => drawSpark(sp) });
       }
       // Mermiler — survival mod
       for (const bu of state.bullets) {

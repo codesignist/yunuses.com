@@ -39,7 +39,7 @@ const securityHeaders = [
   {
     key: "Permissions-Policy",
     value:
-      "camera=(), microphone=(), geolocation=(), interest-cohort=(), payment=(), usb=()",
+      "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
   },
 ];
 
@@ -65,7 +65,7 @@ const agentDiscoveryHeaders = [
   },
 ];
 
-// Dragon'un model ve dokuları, Globe'un verisi sabit adlarla duruyor; Next
+// Dragon'un model ve dokuları, Globe ve Physarum'un verisi sabit adlarla duruyor; Next
 // public dosyaları max-age=0 ile verdiği için her ziyarette yeniden
 // soruluyordu. Adlar sürümlenmediği için bir günle sınırlı.
 const labAssetHeaders = [
@@ -103,6 +103,10 @@ module.exports = {
       },
       {
         source: "/lab/globe/:file(.+\\.\\w+)",
+        headers: labAssetHeaders,
+      },
+      {
+        source: "/lab/physarum/:file(.+\\.\\w+)",
         headers: labAssetHeaders,
       },
       // .obj için tanımlı bir tür yok, application/x-tgif ile gidince ne

@@ -1,10 +1,28 @@
 [
   {
+    "slug": "physarum",
+    "title": "Physarum",
+    "tag": "Simülasyon",
+    "date": "2026-12-27",
+    "description": "Beyni olmayan bir canlı, Physarum adlı cıvık mantar, Kırklareli haritasında kendi yollarını açıp mahalleleri birbirine bağlıyor. Binalardan ve derelerden geçemiyor, köprüleri kendisi buluyor. Haritaya yem bırakıp yönünü değiştirebilir, kurduğu ağı gerçek yollarla karşılaştırabilirsin.",
+    "cover": "/lab/covers/physarum.webp",
+    "shareImage": "/lab/covers/physarum.jpg"
+  },
+  {
+    "slug": "konut",
+    "title": "Konut Fiyatları",
+    "tag": "Veri",
+    "date": "2026-11-09",
+    "description": "TCMB'nin Konut Fiyat Endeksi, Türkiye ve 81 il için. Fiyatların enflasyona göre seyrini, kira getirisini ve önümüzdeki 24 ayın tahminini gösteriyor. Kendi evinin fiyatını ve kiranı yazıp tahmini kendi rakamlarınla görebilirsin. Veri her ay TCMB'den kendiliğinden geliyor.",
+    "cover": "/lab/covers/konut.webp",
+    "shareImage": "/lab/covers/konut.jpg"
+  },
+  {
     "slug": "globe",
     "title": "Globe",
     "tag": "Veri",
     "date": "2026-10-22",
-    "description": "Dünyanın şehirleri beyaz bir kürenin üzerinde mavi daireler olarak; her dairenin büyüklüğü bir şehrin nüfusu. 1975'ten 2050'ye yılları oynatıp şehirlerin büyümesini izleyebilir, kendi şehrini bulup başka bir şehirle karşılaştırabilirsin. Veri BM'den.",
+    "description": "Dünyanın şehirleri bir kürenin üzerinde ışıldayan mavi daireler olarak; her dairenin büyüklüğü bir şehrin nüfusu. 1975'ten 2050'ye yılları oynatıp şehirlerin büyümesini izleyebilir, kendi şehrini bulup başka bir şehirle karşılaştırabilirsin. Veri BM'den.",
     "cover": "/lab/covers/globe.webp",
     "shareImage": "/lab/covers/globe.jpg",
     "prefetch": false
@@ -24,7 +42,7 @@
     "title": "Attractors",
     "tag": "Görsel",
     "date": "2026-05-25",
-    "description": "Lorenz, Aizawa, Halvorsen, Thomas garip çekicileri. Tek bir denklem 200 bin adımda kelebek ve çiçek formları çıkarıyor. WebGL ile çiziliyor, etkileşimli.",
+    "description": "Lorenz, Aizawa, Halvorsen, Thomas garip çekicileri. Tek bir denklem 200 bin adımda kelebek ve çiçek formları çıkarıyor. Üzerinde akan ışıklar yörüngenin zamanla nasıl ilerlediğini gösteriyor. Döndürüp yakınlaştırabilirsin.",
     "cover": "/lab/covers/attractors.webp",
     "shareImage": "/lab/covers/attractors.jpg",
     "prefetch": false
@@ -34,7 +52,7 @@
     "title": "Flow",
     "tag": "Görsel",
     "date": "2026-05-10",
-    "description": "WebGL2 üzerine yazılmış minimal bir akışkan simülasyonu. Tayf, Lav, Buz ve Kaos olmak üzere dört farklı renk modu var. Mouse veya dokunmatikle çalışır.",
+    "description": "Mürekkep gibi kıvrılan, girdaplara ayrılan bir akışkan simülasyonu. Tayf, Lav, Buz ve Kaos olmak üzere dört farklı renk modu var. Mouse veya dokunmatikle boyarsın, dokunmazsan kendi kendine akar.",
     "cover": "/lab/covers/flow.webp",
     "shareImage": "/lab/covers/flow.jpg"
   },

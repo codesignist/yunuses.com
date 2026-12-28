@@ -4,8 +4,9 @@ import ThemeInit from "components/atoms/ThemeInit";
 import ChromeControls from "components/organisms/ChromeControls";
 import CursorTrailLoader from "components/atoms/CursorTrailLoader";
 import SiteFooter from "components/organisms/SiteFooter";
+import { agentMeta } from "lib/agentSearch";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_OG_IMAGE } from "lib/metadata";
-import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,31 +16,11 @@ const geistSans = Geist({
 
 // preload kapali: mono yalnizca kucuk etiketlerde (deney tarihleri, lab
 // listesi, zero-to-hero) var, blog listesinde ve cogu yazida hic yok. Acikken
-// iki dosya her sayfada CSS ile ayni anda iniyor, blogun asil ihtiyaci olan
-// serif dosyalari arkada sirada bekliyordu.
+// iki dosya her sayfada CSS ile ayni anda iniyor, metnin fontunu bekletiyor.
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin", "latin-ext"],
   display: "swap",
-  preload: false,
-});
-
-// Serif once sadece /blog altinda yukleniyordu; bu yuzden anasayfadaki
-// "Son yazi" karti, blog listesindeki ayni basligi sans gosteriyordu.
-// Kok layout'a alindi ki yazi basligi nerede gorunurse gorunsun ayni
-// karakterde olsun. Degisken font, sabit agirlik listesine gerek yok.
-//
-// preload kapali: serif sadece anasayfa ile /blog altinda kullaniliyor,
-// oysa kok layout'ta durdugu icin preload her rotaya link dusuruyordu —
-// three.js yukleyen deney sayfalarina 4 gereksiz font dosyasi. CSS ayni
-// pakette geldigi icin ihtiyac duyan sayfa fontu yine ilk boyamada
-// istiyor; display:swap ve next/font'un olcu-duzeltilmis yedek fontu
-// aradaki farki kapatiyor.
-const sourceSerif = Source_Serif_4({
-  variable: "--font-blog-serif",
-  subsets: ["latin", "latin-ext"],
-  display: "swap",
-  style: ["normal", "italic"],
   preload: false,
 });
 
@@ -73,6 +54,7 @@ export const metadata = {
     title: titleConfig,
     description,
   },
+  other: agentMeta,
 };
 
 // Yakinlastirma acik kaliyor: blog metnini iki parmakla buyutebilmek gerekiyor.
@@ -88,7 +70,7 @@ export default function RootLayout({ children }) {
       lang="tr"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${sourceSerif.variable}`}
+      className={`${geistSans.variable} ${geistMono.variable}`}
     >
       <body className="flex flex-col min-h-screen">
         <ThemeInit />

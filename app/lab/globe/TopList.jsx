@@ -86,7 +86,7 @@ export default function TopList({ data, ranking, selected, onHover, onPick, onSh
                 <span
                   aria-hidden="true"
                   className={`absolute bottom-0.5 left-[30px] right-1 h-[2px] origin-left rounded-full transition-[background-color,transform] duration-300 ${
-                    isSel ? "bg-[#2443b5]" : "bg-[#2443b5]/25 group-hover:bg-[#2443b5]"
+                    isSel ? "bg-(--g-s1)" : "bg-(--g-s1)/30 group-hover:bg-(--g-s1)"
                   }`}
                   style={{ transform: `scaleX(${ranking.vals[i] / max})` }}
                 />

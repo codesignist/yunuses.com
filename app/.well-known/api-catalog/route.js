@@ -1,3 +1,4 @@
+import { SEARCH_URL } from "lib/agentSearch";
 import { SITE_URL } from "lib/identity";
 
 export const dynamic = "force-static";
@@ -25,6 +26,11 @@ const catalog = {
           href: `${SITE_URL}/sitemap.xml`,
           type: "application/xml",
           title: "Site haritası",
+        },
+        {
+          href: SEARCH_URL,
+          type: "text/markdown",
+          title: "Site içi arama",
         },
       ],
     },
@@ -77,6 +83,17 @@ const catalog = {
           href: "https://www.sitemaps.org/protocol.html",
           type: "text/html",
           title: "Sitemaps 0.90 protokolü",
+        },
+      ],
+    },
+    {
+      // Sorgusuz istek ucun kendi kullanım notunu döndürüyor.
+      anchor: SEARCH_URL,
+      "service-doc": [
+        {
+          href: SEARCH_URL,
+          type: "text/markdown",
+          title: "Arama ucunun kullanımı",
         },
       ],
     },

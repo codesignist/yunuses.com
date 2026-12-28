@@ -45,10 +45,7 @@
   --animate-fade-in-up: fade-in-up 0.7s ease-out both;
 }
 
-/* Acik zeminli deney sahnesi (data-lab-stage="light") sitenin temasindan
-   bagimsiz acik renkleri aliyor; kok layout'taki Tam ekran dugmesi de. */
-[data-theme="light"],
-html:has([data-lab-stage="light"]) {
+[data-theme="light"] {
   --color-bg: #ffffff;
   --color-fg: #0a0a0a;
   --color-muted: #525252;
@@ -62,8 +59,7 @@ html:has([data-lab-stage="light"]) {
 html {
   color-scheme: dark;
 }
-[data-theme="light"],
-html:has([data-lab-stage="light"]) {
+[data-theme="light"] {
   color-scheme: light;
 }
 
@@ -121,32 +117,23 @@ html, body {
   100% { opacity: 1;    transform: translateY(0); }
 }
 
-/* Serif, sitede tek bir isi yapar: yaziya ait olan her sey. Yazi
-   basliklari (blog listesi, anasayfadaki son yazi) ve yazi metni.
-   Arayuzun geri kalani sans kalir. */
-.font-blog-serif {
-  font-family: var(--font-blog-serif), "Charter", "Iowan Old Style", Georgia, "Times New Roman", serif;
-}
-
+/* Yazi metni. Font sitenin geri kalaniyla ayni, govdeden geliyor. */
 .prose-blog {
-  font-family: var(--font-blog-serif), "Charter", "Iowan Old Style", Georgia, "Times New Roman", serif;
-  /* 17px; rem ki tarayicidaki varsayilan yazi boyutu ayari yaziya da islesin. */
-  font-size: 1.0625rem;
-  line-height: 1.7;
+  /* 16px; rem ki tarayicidaki varsayilan yazi boyutu ayari yaziya da islesin. */
+  font-size: 1rem;
+  line-height: 1.75;
   color: var(--color-fg);
-  letter-spacing: 0.005em;
 }
 .prose-blog > * + * { margin-top: 1.5em; }
 .prose-blog h2,
 .prose-blog h3 {
-  font-family: inherit;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   color: var(--color-fg);
   margin-top: 2.2em;
   margin-bottom: 0.6em;
 }
-.prose-blog h2 { font-size: 1.4em; font-weight: 600; line-height: 1.25; }
-.prose-blog h3 { font-size: 1.15em; font-weight: 600; line-height: 1.3; }
+.prose-blog h2 { font-size: 1.4em; font-weight: 500; line-height: 1.25; }
+.prose-blog h3 { font-size: 1.15em; font-weight: 500; line-height: 1.3; }
 .prose-blog p { color: var(--color-prose); }
 /* Alt cizgi --color-line iken zemine karsi 1.2:1'di, baglanti duz metinden
    zor ayriliyordu; --color-faint ile seciliyor. */
@@ -164,8 +151,8 @@ html, body {
   border-left: 2px solid var(--color-line);
   padding-left: 1.25em;
   color: var(--color-muted);
-  font-style: italic;
 }
+.prose-blog blockquote p { color: inherit; }
 .prose-blog code {
   font-family: var(--font-mono);
   font-size: 0.88em;
@@ -202,7 +189,7 @@ html, body {
   margin: 2.5em 0;
 }
 /* Tablo, cercevesi ve kosesiyle pre'nin yaninda durur. Rakamlar alt alta
-   hizali okunsun diye sans ve tabular-nums. Markdown'daki |---:| hizalamasi
+   hizali okunsun diye tabular-nums. Markdown'daki |---:| hizalamasi
    satir ici style olarak geldigi icin buradaki text-align'i eziyor. */
 .prose-blog table {
   width: 100%;
@@ -211,7 +198,6 @@ html, body {
   border: 1px solid var(--color-line);
   border-radius: 8px;
   overflow: hidden;
-  font-family: var(--font-sans);
   font-size: 0.875em;
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
@@ -345,8 +331,42 @@ html, body {
    cercevesi (--color-fg, neredeyse siyah) orada gorunmuyordu. Isaret deney
    sayfalarinin <main>'inde. :has, cunku Tam ekran dugmesi <main>'in disinda.
    [data-chrome] ile kapsanmadi: normal sayfalarda da var, acik temada beyaz
-   cerceve beyaz zeminde kaybolurdu. Acik sahne (Globe) bu kuraldan muaf;
-   orada --color-fg zaten koyu. */
-html:has([data-lab-stage]:not([data-lab-stage="light"])) :focus-visible {
+   cerceve beyaz zeminde kaybolurdu. Temaya uyan sahne (Globe) bu kuraldan
+   muaf; orada --color-fg zemine gore zaten dogru. */
+html:has([data-lab-stage]:not([data-lab-stage="theme"])) :focus-visible {
   outline-color: #fafafa;
+}
+
+/* /lab/globe renkleri. s1 secili sehir ve listedeki cubuklar, s2
+   karsilastirilan; sahnedeki karsiliklari scene.js'teki THEMES. Ikisi de iki
+   zeminde dataviz dogrulayicisindan gecti (koyu #121317, acik #ffffff:
+   parlaklik, renk koru ayrimi, kontrast). raised: ustte duran panellerin
+   zemini. */
+.globe-viz {
+  --g-s1: #6a8df7;
+  --g-s2: #ea6a50;
+  --g-raised: #121317;
+  --g-edge: rgb(255 255 255 / 0.09);
+  --g-shadow: 0 16px 40px -16px rgb(0 0 0 / 0.8);
+  --g-scrim: rgb(0 0 0 / 0.55);
+}
+[data-theme="light"] .globe-viz {
+  --g-s1: #2443b5;
+  --g-s2: #d3402f;
+  --g-raised: #ffffff;
+  --g-edge: rgb(0 0 0 / 0.06);
+  --g-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px -16px rgb(15 23 42 / 0.16);
+  --g-scrim: rgb(15 23 42 / 0.16);
+}
+
+/* /lab/konut grafik renkleri. Iki tonun da her iki zeminde 3:1 kontrasti ve
+   renk korlugu ayrimi dogrulandi (koyu #0a0a0a, acik #ffffff). Mavi secili
+   bolge, turuncu enflasyon; Turkiye karsilastirmasi gri (--color-faint). */
+.konut-viz {
+  --k-s1: #3987e5;
+  --k-s2: #d95926;
+}
+[data-theme="light"] .konut-viz {
+  --k-s1: #2a78d6;
+  --k-s2: #eb6834;
 }

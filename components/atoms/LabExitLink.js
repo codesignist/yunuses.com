@@ -3,15 +3,15 @@ import Icon from "./Icon";
 
 const TONES = {
   dark: "rounded border-white/10 bg-white/5 text-white/75 backdrop-blur-sm hover:border-white/25 hover:bg-white/15 hover:text-white",
-  light:
-    "rounded-lg border-black/[0.07] bg-white/80 text-muted backdrop-blur-md hover:border-black/15 hover:bg-white hover:text-fg",
+  theme:
+    "rounded-lg border-line bg-bg/80 text-muted backdrop-blur-md hover:border-fg/25 hover:bg-bg hover:text-fg",
 };
 
 // Deney sayfalarinin sol ust kosesindeki cikis dugmesi. Dort deneyde de
 // birebir ayni isaretleme kopyalanmisti. Deneyin kendi yuzeyi uzerinde
 // durdugu icin sitenin renk tokenlarini degil cam gorunumunu koruyor;
-// geri oku ise sitenin geri kalaniyla ayni chevron. tone="light" beyaz
-// zeminli sahne icin (Globe).
+// geri oku ise sitenin geri kalaniyla ayni chevron. tone="theme"
+// sitenin temasina uyan sahne icin (Globe).
 export default function LabExitLink({ tone = "dark" }) {
   return (
     <Link

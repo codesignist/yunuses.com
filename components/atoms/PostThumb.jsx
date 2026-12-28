@@ -14,7 +14,7 @@ export default function PostThumb({ post }) {
       ) : (
         <span
           aria-hidden="true"
-          className="font-blog-serif italic absolute inset-0 flex items-center justify-center text-3xl text-faint select-none"
+          className="font-medium absolute inset-0 flex items-center justify-center text-3xl text-faint select-none"
         >
           {post.title?.trim().charAt(0).toUpperCase() || "·"}
         </span>

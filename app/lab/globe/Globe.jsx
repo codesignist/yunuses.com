@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import useLabKeys from "lib/useLabKeys";
 import LabOptionBar from "components/molecules/LabOptionBar";
+import { readTheme, useTheme } from "lib/theme";
 import {
   ESTIMATE_YEAR,
   FIRST_YEAR,
@@ -72,6 +73,7 @@ export default function Globe() {
   const [comparing, setComparing] = useState(false);
   const [rankingOpen, setRankingOpen] = useState(false);
   const wide = useMedia(WIDE_QUERY);
+  const theme = useTheme();
 
   useLabKeys(VIEW_IDS, setView);
 
@@ -152,6 +154,7 @@ export default function Globe() {
       return;
     }
     sceneRef.current = s;
+    s.setTheme(readTheme());
     s.setYear(yearRef.current);
     setStatus("ready");
     return () => {
@@ -208,6 +211,10 @@ export default function Globe() {
   useEffect(() => {
     sceneRef.current?.setView(view);
   }, [view, status]);
+
+  useEffect(() => {
+    if (theme) sceneRef.current?.setTheme(theme);
+  }, [theme]);
 
   useEffect(() => {
     yearRef.current = year;
@@ -330,7 +337,7 @@ export default function Globe() {
   }, [data, year]);
 
   return (
-    <div className="absolute inset-0 bg-white">
+    <div className="globe-viz absolute inset-0 bg-bg">
       {/* Tuvali three kendisi ekliyor; ad kapsayicida. */}
       <div
         ref={containerRef}
@@ -360,12 +367,12 @@ export default function Globe() {
 
       {status === "ready" && ranking && (
         <>
-          {/* Beyaz bir hale: altindaki daireler yaziyi bozmasin. */}
+          {/* Zemin renginde bir hale: altindaki daireler yaziyi bozmasin. */}
           <div
             ref={centroidRef}
             data-chrome
             aria-hidden="true"
-            className="pointer-events-none absolute left-0 top-0 z-10 whitespace-nowrap text-[11px] text-muted [text-shadow:0_0_2px_#fff,0_0_4px_#fff,0_0_8px_#fff]"
+            className="pointer-events-none absolute left-0 top-0 z-10 whitespace-nowrap text-[11px] text-prose [text-shadow:0_0_2px_var(--color-bg),0_0_4px_var(--color-bg),0_0_8px_var(--color-bg)]"
             style={{ opacity: 0 }}
           >
             Şehirlilerin ağırlık merkezi
@@ -383,7 +390,7 @@ export default function Globe() {
             )}
           </div>
 
-          <div className="fixed left-[96px] right-16 top-4 z-40 flex flex-col gap-2 lg:left-auto lg:right-5 lg:top-[76px] lg:w-[272px]">
+          <div className="fixed left-[96px] right-[108px] top-4 z-40 flex flex-col gap-2 lg:left-auto lg:right-5 lg:top-[76px] lg:w-[272px]">
             <div data-chrome>
               <Search
                 ref={searchRef}
@@ -432,7 +439,7 @@ export default function Globe() {
             className="fixed inset-x-4 bottom-4 z-30 flex flex-col-reverse gap-3 pointer-events-none md:flex-row md:items-end md:justify-between"
           >
             <div className="flex flex-col items-start gap-2 pointer-events-auto">
-              <div data-chrome className="px-1 text-[12px] text-faint pointer-events-none [text-shadow:0_0_4px_#fff,0_0_8px_#fff]">
+              <div data-chrome className="px-1 text-[12px] text-faint pointer-events-none [text-shadow:0_0_4px_var(--color-bg),0_0_8px_var(--color-bg)]">
                 <span className="pointer-coarse:hidden">
                   {view === "globe" ? "Sürükleyerek döndür" : "Sürükleyerek kaydır"}, tekerlekle
                   yakınlaş, bir şehre tıkla.
@@ -443,12 +450,12 @@ export default function Globe() {
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <LabOptionBar tone="light" options={VIEW_OPTIONS} active={view} onSelect={setView} />
+                <LabOptionBar tone="theme" options={VIEW_OPTIONS} active={view} onSelect={setView} />
                 <button
                   type="button"
                   data-chrome
                   onClick={openRanking}
-                  className="h-[34px] rounded-lg border border-black/[0.07] bg-white/80 px-3 text-[12px] text-muted backdrop-blur-md transition hover:bg-white hover:text-fg lg:hidden"
+                  className="h-[34px] rounded-lg border border-line bg-bg/80 px-3 text-[12px] text-muted backdrop-blur-md transition hover:bg-bg hover:text-fg lg:hidden"
                 >
                   Sıralama
                 </button>

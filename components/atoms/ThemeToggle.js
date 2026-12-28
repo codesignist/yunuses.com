@@ -1,9 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import { applyTheme, useTheme } from "lib/theme";
 
 const LIGHT_QUERY = "(prefers-color-scheme: light)";
+
+// Deneylerin cogu kendi sabit zemininde; tema dugmesi orada ise yaramiyor.
+// Globe ve Konut sitenin temasina uyuyor, onlarda duruyor.
+const FIXED_STAGE = /^\/lab\/(?!(?:globe|konut)\/?$)[^/]/;
 
 function storedTheme() {
   try {
@@ -13,14 +18,9 @@ function storedTheme() {
   }
 }
 
-function applyTheme(next) {
-  document.documentElement.setAttribute("data-theme", next);
-  window.dispatchEvent(new CustomEvent("themechange", { detail: next }));
-}
-
 export default function ThemeToggle() {
   const pathname = usePathname();
-  const [theme, setTheme] = useState(null);
+  const theme = useTheme();
   // Depolama engelliyse seçim kaydedilemiyor; bu oturumda elle seçildiyse
   // sistem teması değişince yine de ezilmesin.
   const chosen = useRef(false);
@@ -34,22 +34,17 @@ export default function ThemeToggle() {
     if (!root.getAttribute("data-theme")) {
       applyTheme(storedTheme() || (media.matches ? "light" : "dark"));
     }
-    setTheme(root.getAttribute("data-theme"));
 
     // Tema hiç seçilmemişse sekme açıkken sistem temasını takip et.
     const onSystemChange = (e) => {
       if (chosen.current || storedTheme()) return;
-      const next = e.matches ? "light" : "dark";
-      applyTheme(next);
-      setTheme(next);
+      applyTheme(e.matches ? "light" : "dark");
     };
     media.addEventListener("change", onSystemChange);
     return () => media.removeEventListener("change", onSystemChange);
   }, []);
 
-  // Lab'in alt sayfalarında (oyun/deney ekranları) tema toggle gizli — Lab
-  // index sayfasında kalır. /lab/ trailing slash hala anasayfadır.
-  if (pathname && /^\/lab\/[^/]/.test(pathname)) return null;
+  if (pathname && FIXED_STAGE.test(pathname)) return null;
 
   const toggle = () => {
     const next = theme === "light" ? "dark" : "light";
@@ -58,7 +53,6 @@ export default function ThemeToggle() {
       localStorage.setItem("theme", next);
     } catch {}
     applyTheme(next);
-    setTheme(next);
   };
 
   if (theme === null) {
