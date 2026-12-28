@@ -78,7 +78,8 @@ Site **koyu** ve **açık** olmak üzere iki temayı destekler. Tema sistem terc
 yunuses.com
 ├── app
 │   ├── .well-known
-│   │   └── api-catalog       # makine tarafından okunabilir uçların listesi
+│   │   ├── api-catalog       # makine tarafından okunabilir uçların listesi
+│   │   └── search            # ajanlar için site içi arama, markdown döner
 │   ├── api
 │   │   └── markdown          # sayfaların markdown karşılığı (proxy.js buraya yönlendirir)
 │   ├── blog                  # blog index + [slug] dinamik sayfa ve yazı OG görseli
@@ -102,15 +103,18 @@ yunuses.com
 ├── data                      # lab.json, lessons.json, types.json, konut-evds.json (Konut'un yedek verisi)
 ├── lib
 │   ├── agentMarkdown.js      # sayfanın HTML'inden markdown üretir
+│   ├── agentSearch.js        # site içi aramayı ajanlara duyuran meta ve ön bilgi
 │   ├── browserStore.js       # localStorage ve medya sorguları için React kancaları
 │   ├── experiments.js        # lab.json'dan deney listesi
 │   ├── feed.js               # RSS ve JSON Feed içeriği
 │   ├── identity.js           # site adresi ve kişi bilgisi
 │   ├── jsonLd.js             # yapısal veri (JSON-LD) helper'ları
 │   ├── konut                 # TCMB verisi, tahmin modeli ve bölgeler
+│   ├── localPage.js          # sayfanın HTML'ini kendi sunucusundan çeker
 │   ├── markdownNegotiation.js # isteğin markdown isteyip istemediğine karar verir
 │   ├── metadata.js           # site adı, akış türleri, paylaşım görseli ve sayfa metadata yardımcısı
 │   ├── posts.js              # Markdown okuma / parse helper'ları
+│   ├── siteSearch.js         # site içi arama: bölümlere ayırma ve sıralama
 │   ├── useLabKeys.js         # deneylerin ortak klavye kısayolları
 │   └── webgl.js              # WebGL2 desteği
 ├── public                    # statik varlıklar (avatar, og-image, favicon, lab dosyaları, vs.)

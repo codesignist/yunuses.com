@@ -4,6 +4,7 @@ import ThemeInit from "components/atoms/ThemeInit";
 import ChromeControls from "components/organisms/ChromeControls";
 import CursorTrailLoader from "components/atoms/CursorTrailLoader";
 import SiteFooter from "components/organisms/SiteFooter";
+import { agentMeta } from "lib/agentSearch";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_OG_IMAGE } from "lib/metadata";
 import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
 
@@ -73,6 +74,7 @@ export const metadata = {
     title: titleConfig,
     description,
   },
+  other: agentMeta,
 };
 
 // Yakinlastirma acik kaliyor: blog metnini iki parmakla buyutebilmek gerekiyor.
