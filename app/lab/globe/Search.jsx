@@ -50,7 +50,7 @@ const Search = forwardRef(function Search({ data, year, comparing, onPick, onCan
 
   return (
     <div className="relative">
-      <div className={`${RAISED} flex h-10 items-center gap-2 rounded-full px-3.5 focus-within:border-black/30`}>
+      <div className={`${RAISED} flex h-10 items-center gap-2 rounded-full px-3.5 focus-within:border-fg/30`}>
         <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" className="shrink-0 text-faint">
           <circle cx="7" cy="7" r="5.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
           <path d="m11 11 3.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -82,7 +82,7 @@ const Search = forwardRef(function Search({ data, year, comparing, onPick, onCan
           <button
             type="button"
             onClick={onCancelCompare}
-            className="-mr-1 shrink-0 rounded-full px-2 py-0.5 text-[11px] text-muted transition hover:bg-black/[0.05] hover:text-fg"
+            className="-mr-1 shrink-0 rounded-full px-2 py-0.5 text-[11px] text-muted transition hover:bg-fg/[0.07] hover:text-fg"
           >
             Vazgeç
           </button>
@@ -111,7 +111,7 @@ const Search = forwardRef(function Search({ data, year, comparing, onPick, onCan
                 onClick={() => pick(i)}
                 onPointerEnter={() => setActive(k)}
                 className={`mx-1.5 flex cursor-pointer items-baseline gap-2 rounded-lg px-2.5 py-2 ${
-                  k === active ? "bg-black/[0.045] text-fg" : "text-fg/80"
+                  k === active ? "bg-fg/[0.07] text-fg" : "text-fg/80"
                 }`}
               >
                 <span className="min-w-0 flex-1 truncate text-[14px]">

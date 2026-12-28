@@ -1,19 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import { applyTheme, useTheme } from "lib/theme";
 
 const LIGHT_QUERY = "(prefers-color-scheme: light)";
 
-// Tema <html> uzerindeki data-theme'de yasiyor (ThemeInit ilk boyamadan once
-// yaziyor); dugme onu okuyor, ayrica state'te kopyasini tutmuyor. Sunucuda
-// bilinmiyor: hydration'da yer tutucu, hemen sonra gercek ikon.
-const subscribeTheme = (onChange) => {
-  window.addEventListener("themechange", onChange);
-  return () => window.removeEventListener("themechange", onChange);
-};
-const readTheme = () => document.documentElement.getAttribute("data-theme");
-const readThemeOnServer = () => null;
+// Deneylerin cogu kendi sabit zemininde; tema dugmesi orada ise yaramiyor.
+// Globe ve Konut sitenin temasina uyuyor, onlarda duruyor.
+const FIXED_STAGE = /^\/lab\/(?!(?:globe|konut)\/?$)[^/]/;
 
 function storedTheme() {
   try {
@@ -23,14 +18,9 @@ function storedTheme() {
   }
 }
 
-function applyTheme(next) {
-  document.documentElement.setAttribute("data-theme", next);
-  window.dispatchEvent(new CustomEvent("themechange", { detail: next }));
-}
-
 export default function ThemeToggle() {
   const pathname = usePathname();
-  const theme = useSyncExternalStore(subscribeTheme, readTheme, readThemeOnServer);
+  const theme = useTheme();
   // Depolama engelliyse seçim kaydedilemiyor; bu oturumda elle seçildiyse
   // sistem teması değişince yine de ezilmesin.
   const chosen = useRef(false);
@@ -54,9 +44,7 @@ export default function ThemeToggle() {
     return () => media.removeEventListener("change", onSystemChange);
   }, []);
 
-  // Lab'in alt sayfalarında (oyun/deney ekranları) tema toggle gizli — Lab
-  // index sayfasında kalır. /lab/ trailing slash hala anasayfadır.
-  if (pathname && /^\/lab\/[^/]/.test(pathname)) return null;
+  if (pathname && FIXED_STAGE.test(pathname)) return null;
 
   const toggle = () => {
     const next = theme === "light" ? "dark" : "light";

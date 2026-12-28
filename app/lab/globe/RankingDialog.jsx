@@ -47,7 +47,7 @@ export default function RankingDialog({ open, data, ranking, year, onClose, onPi
         if (e.target === e.currentTarget) onClose();
       }}
       aria-labelledby="globe-ranking-title"
-      className="m-auto max-h-[min(80vh,720px)] w-[min(640px,calc(100vw-32px))] overflow-hidden rounded-2xl border border-black/[0.06] bg-white p-0 text-fg shadow-[0_32px_80px_-32px_rgba(15,23,42,0.4)] backdrop:bg-[rgba(15,23,42,0.16)] backdrop:backdrop-blur-[2px]"
+      className="m-auto max-h-[min(80vh,720px)] w-[min(640px,calc(100vw-32px))] overflow-hidden rounded-2xl border border-(--g-edge) bg-(--g-raised) p-0 text-fg shadow-[0_32px_80px_-32px_rgba(0,0,0,0.5)] backdrop:bg-(--g-scrim) backdrop:backdrop-blur-[2px]"
     >
       <div className="flex max-h-[inherit] flex-col">
         <header className="flex items-start justify-between gap-4 border-b border-line px-5 pt-5 pb-4">
@@ -64,7 +64,7 @@ export default function RankingDialog({ open, data, ranking, year, onClose, onPi
             type="button"
             onClick={onClose}
             aria-label="Kapat"
-            className="-mr-1.5 -mt-1 grid size-8 shrink-0 place-items-center rounded-full text-faint transition hover:bg-black/[0.05] hover:text-fg"
+            className="-mr-1.5 -mt-1 grid size-8 shrink-0 place-items-center rounded-full text-faint transition hover:bg-fg/[0.07] hover:text-fg"
           >
             <svg width="11" height="11" viewBox="0 0 10 10" aria-hidden="true">
               <path d="M1 1l8 8M9 1l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -79,13 +79,13 @@ export default function RankingDialog({ open, data, ranking, year, onClose, onPi
             onChange={(e) => setFilter(e.target.value)}
             placeholder="Şehir ya da ülke"
             aria-label="Tabloda ara"
-            className="h-9 w-full rounded-full border border-line bg-white px-3.5 text-[14px] text-fg placeholder:text-faint outline-none focus-visible:border-black/30 focus-visible:outline-none"
+            className="h-9 w-full rounded-full border border-line bg-transparent px-3.5 text-[14px] text-fg placeholder:text-faint outline-none focus-visible:border-fg/30 focus-visible:outline-none"
           />
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto">
           <table className="w-full border-collapse text-[13px] tabular-nums">
-            <thead className="sticky top-0 bg-white text-left text-[11px] text-faint">
+            <thead className="sticky top-0 bg-(--g-raised) text-left text-[11px] text-faint">
               <tr>
                 <th scope="col" className="w-14 px-5 py-2 text-right font-normal">Sıra</th>
                 <th scope="col" className="px-2 py-2 font-normal">Şehir</th>
@@ -95,7 +95,7 @@ export default function RankingDialog({ open, data, ranking, year, onClose, onPi
             </thead>
             <tbody>
               {rows.map((i) => (
-                <tr key={i} className="border-t border-line-soft hover:bg-black/[0.025]">
+                <tr key={i} className="border-t border-line-soft hover:bg-fg/[0.04]">
                   <td className="px-5 py-1.5 text-right text-faint">{ranking.rank[i]}</td>
                   <td className="px-2 py-1.5">
                     <button

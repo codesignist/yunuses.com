@@ -56,7 +56,7 @@ export default function CityPanel({
           type="button"
           onClick={onClose}
           aria-label="Kapat"
-          className="-mr-1.5 -mt-1 grid size-7 shrink-0 place-items-center rounded-full text-faint transition hover:bg-black/[0.05] hover:text-fg"
+          className="-mr-1.5 -mt-1 grid size-7 shrink-0 place-items-center rounded-full text-faint transition hover:bg-fg/[0.07] hover:text-fg"
         >
           <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
             <path d="M1 1l8 8M9 1l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -105,7 +105,7 @@ export default function CityPanel({
                     type="button"
                     onClick={onClearCompare}
                     aria-label={`${data.names[c]} karşılaştırmasını kaldır`}
-                    className="grid size-5 shrink-0 place-items-center rounded-full text-faint transition hover:bg-black/[0.05] hover:text-fg"
+                    className="grid size-5 shrink-0 place-items-center rounded-full text-faint transition hover:bg-fg/[0.07] hover:text-fg"
                   >
                     <svg width="8" height="8" viewBox="0 0 10 10" aria-hidden="true">
                       <path d="M1 1l8 8M9 1l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
@@ -126,7 +126,7 @@ export default function CityPanel({
         <button
           type="button"
           onClick={onStartCompare}
-          className="mt-2 -ml-1.5 rounded-full px-1.5 py-0.5 text-[12px] text-muted transition hover:bg-black/[0.05] hover:text-fg"
+          className="mt-2 -ml-1.5 rounded-full px-1.5 py-0.5 text-[12px] text-muted transition hover:bg-fg/[0.07] hover:text-fg"
         >
           Başka bir şehirle karşılaştır
         </button>
@@ -232,17 +232,17 @@ function Chart({ data, series, year, height, hoverYear, onHoverYear }) {
           onPointerDown={onMove}
           onPointerLeave={() => onHoverYear(null)}
         >
-          <line x1="0" x2={W} y1={top} y2={top} stroke="#ececec" />
-          <text x="0" y={top - 4} fontSize="10" fill="#737373">
+          <line x1="0" x2={W} y1={top} y2={top} stroke="var(--color-line-soft)" />
+          <text x="0" y={top - 4} fontSize="10" fill="var(--color-faint)">
             {yMaxLabel}
           </text>
-          <line x1="0" x2={W} y1={top + plotH} y2={top + plotH} stroke="#d4d4d4" />
+          <line x1="0" x2={W} y1={top + plotH} y2={top + plotH} stroke="var(--color-line)" />
           <line
             x1={x(marks)}
             x2={x(marks)}
             y1={top}
             y2={top + plotH}
-            stroke={hoverYear ? "#a3a3a3" : "#e5e5e5"}
+            stroke={hoverYear ? "var(--color-faint)" : "var(--color-line)"}
           />
           {series.map((c, k) => {
             const { past, future } = paths(c);
@@ -264,7 +264,7 @@ function Chart({ data, series, year, height, hoverYear, onHoverYear }) {
           {series.map((c, k) => {
             const v = popAt(data, c, marks);
             return v > 0 ? (
-              <circle key={c} cx={x(marks)} cy={yy(v)} r="4" fill={SERIES[k]} stroke="#fff" strokeWidth="2" />
+              <circle key={c} cx={x(marks)} cy={yy(v)} r="4" fill={SERIES[k]} stroke="var(--g-raised)" strokeWidth="2" />
             ) : null;
           })}
           {TICKS.map((t) => (
@@ -273,7 +273,7 @@ function Chart({ data, series, year, height, hoverYear, onHoverYear }) {
               x={x(t)}
               y={H - 2}
               fontSize="10"
-              fill="#737373"
+              fill="var(--color-faint)"
               textAnchor={t === FIRST_YEAR ? "start" : t === LAST_YEAR ? "end" : "middle"}
               style={{ fontVariantNumeric: "tabular-nums" }}
             >

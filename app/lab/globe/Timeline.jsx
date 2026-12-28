@@ -12,14 +12,14 @@ import {
 import { VEIL } from "./ui";
 
 const THUMB = 14;
-const INK = "#0a0a0a";
+const INK = "var(--color-fg)";
 
 // Basparmagin merkezi araligin iki ucundan THUMB/2 iceride; cubuk ve
 // etiketler ayni hesapla hizalaniyor.
 const at = (p) => `calc(${THUMB / 2}px + (100% - ${THUMB}px) * ${p})`;
 
 const thumb =
-  "[&::-moz-range-thumb]:size-3.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-[#0a0a0a] [&::-moz-range-thumb]:shadow-[0_0_0_3px_#fff,0_1px_6px_rgba(0,0,0,0.28)] [&::-moz-range-track]:bg-transparent [&::-webkit-slider-runnable-track]:h-full [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-thumb]:mt-[5px] [&::-webkit-slider-thumb]:size-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#0a0a0a] [&::-webkit-slider-thumb]:shadow-[0_0_0_3px_#fff,0_1px_6px_rgba(0,0,0,0.28)]";
+  "[&::-moz-range-thumb]:size-3.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-fg [&::-moz-range-thumb]:shadow-[0_0_0_3px_var(--color-bg),0_1px_6px_rgba(0,0,0,0.28)] [&::-moz-range-track]:bg-transparent [&::-webkit-slider-runnable-track]:h-full [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-thumb]:mt-[5px] [&::-webkit-slider-thumb]:size-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-fg [&::-webkit-slider-thumb]:shadow-[0_0_0_3px_var(--color-bg),0_1px_6px_rgba(0,0,0,0.28)]";
 
 export default function Timeline({ data, year, playing, onYear, onTogglePlay }) {
   const span = LAST_YEAR - FIRST_YEAR;
@@ -47,8 +47,8 @@ export default function Timeline({ data, year, playing, onYear, onTogglePlay }) 
       </p>
       {/* Kuredeki murekkep iz ve halka bu cumlenin gorseli; isaret onlari bagliyor. */}
       <p className="mt-1 flex min-h-[2.8em] gap-2 text-[12px] leading-snug text-muted">
-        <span aria-hidden="true" className="mt-[4px] grid size-2.5 shrink-0 place-items-center rounded-full border-[1.5px] border-[#0b1020]">
-          <span className="size-[3px] rounded-full bg-[#0b1020]" />
+        <span aria-hidden="true" className="mt-[4px] grid size-2.5 shrink-0 place-items-center rounded-full border-[1.5px] border-fg">
+          <span className="size-[3px] rounded-full bg-fg" />
         </span>
         <span>{drift ?? "Halka, bütün şehirlilerin ağırlık merkezi. Yılları oynatınca nereye kaydığını izle."}</span>
       </p>
@@ -58,7 +58,7 @@ export default function Timeline({ data, year, playing, onYear, onTogglePlay }) 
           type="button"
           onClick={onTogglePlay}
           aria-label={playing ? "Duraklat" : "Oynat"}
-          className="grid size-9 shrink-0 place-items-center rounded-full bg-fg text-bg shadow-[0_1px_2px_rgba(0,0,0,0.12)] transition hover:bg-[#262626]"
+          className="grid size-9 shrink-0 place-items-center rounded-full bg-fg text-bg shadow-[0_1px_2px_rgba(0,0,0,0.12)] transition hover:bg-prose"
         >
           {playing ? (
             <svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true">
@@ -74,10 +74,10 @@ export default function Timeline({ data, year, playing, onYear, onTogglePlay }) 
 
         <div className="min-w-0 flex-1">
           <div className="relative h-6">
-            <div className="absolute top-1/2 h-px bg-black/15" style={{ left: at(0), width: `calc((100% - ${THUMB}px) * ${est})` }} />
+            <div className="absolute top-1/2 h-px bg-fg/20" style={{ left: at(0), width: `calc((100% - ${THUMB}px) * ${est})` }} />
             <div
               className="absolute top-1/2 h-px"
-              style={{ left: at(est), right: THUMB / 2, backgroundImage: dashed("rgba(0,0,0,0.2)") }}
+              style={{ left: at(est), right: THUMB / 2, backgroundImage: dashed("color-mix(in srgb, var(--color-fg) 26%, transparent)") }}
             />
             <div
               className="absolute top-1/2 -mt-px h-[2px] rounded-full"

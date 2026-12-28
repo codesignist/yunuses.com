@@ -45,10 +45,7 @@
   --animate-fade-in-up: fade-in-up 0.7s ease-out both;
 }
 
-/* Acik zeminli deney sahnesi (data-lab-stage="light") sitenin temasindan
-   bagimsiz acik renkleri aliyor; kok layout'taki Tam ekran dugmesi de. */
-[data-theme="light"],
-html:has([data-lab-stage="light"]) {
+[data-theme="light"] {
   --color-bg: #ffffff;
   --color-fg: #0a0a0a;
   --color-muted: #525252;
@@ -62,8 +59,7 @@ html:has([data-lab-stage="light"]) {
 html {
   color-scheme: dark;
 }
-[data-theme="light"],
-html:has([data-lab-stage="light"]) {
+[data-theme="light"] {
   color-scheme: light;
 }
 
@@ -345,10 +341,32 @@ html, body {
    cercevesi (--color-fg, neredeyse siyah) orada gorunmuyordu. Isaret deney
    sayfalarinin <main>'inde. :has, cunku Tam ekran dugmesi <main>'in disinda.
    [data-chrome] ile kapsanmadi: normal sayfalarda da var, acik temada beyaz
-   cerceve beyaz zeminde kaybolurdu. Acik sahne (Globe) bu kuraldan muaf;
-   orada --color-fg zaten koyu. */
-html:has([data-lab-stage]:not([data-lab-stage="light"])) :focus-visible {
+   cerceve beyaz zeminde kaybolurdu. Temaya uyan sahne (Globe) bu kuraldan
+   muaf; orada --color-fg zemine gore zaten dogru. */
+html:has([data-lab-stage]:not([data-lab-stage="theme"])) :focus-visible {
   outline-color: #fafafa;
+}
+
+/* /lab/globe renkleri. s1 secili sehir ve listedeki cubuklar, s2
+   karsilastirilan; sahnedeki karsiliklari scene.js'teki THEMES. Ikisi de iki
+   zeminde dataviz dogrulayicisindan gecti (koyu #121317, acik #ffffff:
+   parlaklik, renk koru ayrimi, kontrast). raised: ustte duran panellerin
+   zemini. */
+.globe-viz {
+  --g-s1: #6a8df7;
+  --g-s2: #ea6a50;
+  --g-raised: #121317;
+  --g-edge: rgb(255 255 255 / 0.09);
+  --g-shadow: 0 16px 40px -16px rgb(0 0 0 / 0.8);
+  --g-scrim: rgb(0 0 0 / 0.55);
+}
+[data-theme="light"] .globe-viz {
+  --g-s1: #2443b5;
+  --g-s2: #d3402f;
+  --g-raised: #ffffff;
+  --g-edge: rgb(0 0 0 / 0.06);
+  --g-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px -16px rgb(15 23 42 / 0.16);
+  --g-scrim: rgb(15 23 42 / 0.16);
 }
 
 /* /lab/konut grafik renkleri. Iki tonun da her iki zeminde 3:1 kontrasti ve

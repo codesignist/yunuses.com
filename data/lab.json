@@ -22,7 +22,7 @@
     "title": "Globe",
     "tag": "Veri",
     "date": "2026-10-22",
-    "description": "Dünyanın şehirleri beyaz bir kürenin üzerinde mavi daireler olarak; her dairenin büyüklüğü bir şehrin nüfusu. 1975'ten 2050'ye yılları oynatıp şehirlerin büyümesini izleyebilir, kendi şehrini bulup başka bir şehirle karşılaştırabilirsin. Veri BM'den.",
+    "description": "Dünyanın şehirleri bir kürenin üzerinde ışıldayan mavi daireler olarak; her dairenin büyüklüğü bir şehrin nüfusu. 1975'ten 2050'ye yılları oynatıp şehirlerin büyümesini izleyebilir, kendi şehrini bulup başka bir şehirle karşılaştırabilirsin. Veri BM'den.",
     "cover": "/lab/covers/globe.webp",
     "shareImage": "/lab/covers/globe.jpg",
     "prefetch": false

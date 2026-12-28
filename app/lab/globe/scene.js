@@ -40,25 +40,53 @@ const MAP_H = (EE_TOP - EE_BOTTOM) * R * MAP_K;
 // boylama cevirmek icin.
 const MAP_PER_RAD = equalEarth(0, 1)[0] * R * MAP_K;
 
-// Beyaz zeminde mat beyaz bir kure: isik sol ust onden, golgeli yan ve
-// kenar soguk bir griye donuyor, zemine yumusak bir golge dusuyor.
-const COLORS = {
-  lit: 0xffffff,
-  shade: 0xe1e5eb,
-  rim: 0xcfd6df,
-  shadow: 0x1a2332,
-  land: 0x8f99a6,
-  grid: 0x64748b,
-  // Porselen uzerindeki kobalt: kucuk sehir biraz acik, mega kent biraz
-  // koyu; aralik dar tutuldu ki saydam yikamalar griye kaymasin. En acik
-  // ton da beyaz uzerinde 4:1.
-  low: 0x5a78d8,
-  mid: 0x2443b5,
-  high: 0x1b2f8f,
-  // Karsilastirilan sehir kirmizi (ui.js'teki ikinci seri); secim halkasi
-  // ve agirlik merkezi murekkep.
-  compare: 0xd3402f,
-  ink: 0x0b1020,
+// Sitenin iki temasina iki malzeme. Ikisinde de isik sol ust onden geliyor.
+//
+// light: beyaz zeminde mat porselen; golgeli yan ve kenar soguk griye donuyor,
+// zemine yumusak bir golge dusuyor. Sehirler kobalt murekkep, kalabaliklastikca
+// koyu; aralik dar ki saydam yikamalar griye kaymasin (en acik ton 4:1).
+//
+// dark: siyah zeminde grafit; kenarini ince bir mavi isik ayiriyor, arkasinda
+// hafif bir atmosfer var. Sehirler isik: kalabaliklastikca beyaza yaklasiyor ve
+// etrafina yayiliyor.
+//
+// bg, arayuzdeki --color-bg ile ayni olmali: tuller zeminde gorunmuyor. compare
+// ve mid, globals.css'teki --g-s2 ve --g-s1.
+const THEMES = {
+  light: {
+    color: {
+      bg: 0xffffff,
+      lit: 0xffffff,
+      shade: 0xe1e5eb,
+      rim: 0xcfd6df,
+      halo: 0x1a2332,
+      land: 0x8f99a6,
+      grid: 0x64748b,
+      low: 0x5a78d8,
+      mid: 0x2443b5,
+      high: 0x1b2f8f,
+      compare: 0xd3402f,
+      ink: 0x0b1020,
+    },
+    value: { dark: 0, landAlpha: 0.75, landShade: 0.86, gridAlpha: 0.08, fill: 0.16, glow: 0 },
+  },
+  dark: {
+    color: {
+      bg: 0x0a0a0a,
+      lit: 0x262b36,
+      shade: 0x0b0c10,
+      rim: 0x5f7fd0,
+      halo: 0x4468c8,
+      land: 0x8490a6,
+      grid: 0x9db2e0,
+      low: 0x4162d6,
+      mid: 0x6a8df7,
+      high: 0xe2eaff,
+      compare: 0xea6a50,
+      ink: 0xffffff,
+    },
+    value: { dark: 1, landAlpha: 0.8, landShade: 0.4, gridAlpha: 0.07, fill: 0.2, glow: 1 },
+  },
 };
 const LIGHT = new THREE.Vector3(-0.45, 0.55, 0.7).normalize();
 
@@ -170,12 +198,13 @@ const LAND_VS = /* glsl */ `
 const LAND_FS = /* glsl */ `
   uniform vec3 uColor;
   uniform float uAlpha;
+  uniform float uShade;
   varying float vA;
   varying float vLit;
   void main() {
     float d = length(gl_PointCoord - 0.5);
     if (d > 0.5) discard;
-    gl_FragColor = vec4(uColor * mix(0.86, 1.0, vLit), smoothstep(0.5, 0.25, d) * vA * uAlpha);
+    gl_FragColor = vec4(uColor * mix(uShade, 1.0, vLit), smoothstep(0.5, 0.25, d) * vA * uAlpha);
   }
 `;
 
@@ -208,7 +237,8 @@ const GRID_FS = /* glsl */ `
 // Her sehir yuzeye yatik bir daire: kureye teget bir dortgen, kenara
 // yaklastikca perspektifle basiliyor. Yaricap alanla orantili. Ekranda
 // kucuk kalan daireler dolu nokta; buyukler ince kenarli, yari saydam bir
-// murekkep yikamasi, ust uste bindikce koyulasiyor.
+// murekkep yikamasi, ust uste bindikce koyulasiyor. Koyu temada daireler bir
+// de isik saciyor (uGlow): kalabalik bolgeler kendiliginden parliyor.
 const DISC_VS = /* glsl */ `
   ${MORPH_GLSL}
   ${MAG_GLSL}
@@ -221,6 +251,8 @@ const DISC_VS = /* glsl */ `
   // kalinliklari ekranda sabit.
   uniform float uPpu;
   uniform float uPR;
+  uniform float uGlow;
+  varying float vSpread;
   varying vec2 vUv;
   varying float vMag;
   varying float vHov;
@@ -240,8 +272,10 @@ const DISC_VS = /* glsl */ `
     float r = max(uDiscR * sqrt(aH), uMinR);
     float rPx = r * uPpu;
     vSolid = 1.0 - smoothstep(1.5 * uPR, 9.0 * uPR, rPx);
-    // Dortgen daireden biraz genis: kenar yumusatmasi ve secim halkasi icin.
-    float s = 1.0 + (2.0 + vSel * 6.0) * uPR / max(rPx, 0.5);
+    // Dortgen daireden biraz genis: kenar yumusatmasi, secim halkasi ve
+    // isigin yayildigi pay icin.
+    vSpread = uGlow * (3.0 * uPR + 0.7 * rPx);
+    float s = 1.0 + max((2.0 + vSel * 6.0) * uPR, vSpread) / max(rPx, 0.5);
     vec3 p = c + (east * position.x + north * position.y) * r * s;
     vec4 wp = modelMatrix * vec4(p, 1.0);
     vA = limbFade(wp.xyz, mat3(modelMatrix) * up);
@@ -258,6 +292,8 @@ const DISC_FS = /* glsl */ `
   uniform float uAlpha;
   uniform float uFill;
   uniform float uPR;
+  uniform float uGlow;
+  varying float vSpread;
   varying vec2 vUv;
   varying float vMag;
   varying float vHov;
@@ -275,7 +311,13 @@ const DISC_FS = /* glsl */ `
     float ring = inside * clamp(e + uPR * (1.0 + 0.6 * mark) + 0.5, 0.0, 1.0);
     // Secili sehirde beyaz bir araliktan sonra ikinci, ince bir halka.
     float halo = vSel * clamp(0.75 * uPR + 0.5 - abs(e - 3.5 * uPR), 0.0, 1.0);
-    if (inside + halo <= 0.0) discard;
+    // Isik kenardan disari sonuyor, iceride sabit.
+    float glow = 0.0;
+    if (uGlow > 0.0) {
+      float g = clamp(1.0 - max(e, 0.0) / vSpread, 0.0, 1.0);
+      glow = uGlow * g * g * (0.05 + 0.15 * vMag);
+    }
+    if (inside + halo + glow <= 0.002) discard;
 
     // Yikama rampanin ortasindan koyu olmuyor: koyu tonun saydami griye kayiyor.
     vec3 fillC = mix(ramp(min(vMag, 0.5)), uCmpColor, vCmp);
@@ -286,7 +328,9 @@ const DISC_FS = /* glsl */ `
     vec3 col = (ringC * ringA + fillC * fillA * (1.0 - ringA)) / max(a, 1e-4);
     float haloA = halo * 0.9 * (1.0 - a);
     col = mix(col, uInk, haloA / max(a + haloA, 1e-4));
-    gl_FragColor = vec4(col, (a + haloA) * vA * uAlpha);
+    // Carpilmis alfa: isik (glow) zemine ekleniyor, ortmuyor.
+    float A = (a + haloA) * vA * uAlpha;
+    gl_FragColor = vec4(col * A + mix(fillC, uCmpColor, vCmp) * glow * vA * uAlpha, A);
   }
 `;
 
@@ -388,9 +432,11 @@ const MARKER_VS = /* glsl */ `
   }
 `;
 
-// Halka ve ortada nokta; ici beyaz ki altindaki daireler halkayi bulandirmasin.
+// Halka ve ortada nokta; ici zemin renginde ki altindaki daireler halkayi
+// bulandirmasin.
 const MARKER_FS = /* glsl */ `
   uniform vec3 uColor;
+  uniform vec3 uPaper;
   varying float vA;
   void main() {
     float d = length(gl_PointCoord - 0.5) * 2.0;
@@ -399,7 +445,7 @@ const MARKER_FS = /* glsl */ `
     float ring = smoothstep(0.58, 0.68, d) * disc;
     float pip = 1.0 - smoothstep(0.2, 0.3, d);
     float ink = max(ring, pip);
-    gl_FragColor = vec4(mix(vec3(1.0), uColor, ink), max(ink, disc * 0.85) * vA);
+    gl_FragColor = vec4(mix(uPaper, uColor, ink), max(ink, disc * 0.85) * vA);
   }
 `;
 
@@ -414,29 +460,34 @@ const BODY_VS = /* glsl */ `
   }
 `;
 
-// Mat porselen: sol ust onden genis bir isik, golgeli yan soguk gri. Kenarda
-// ince bir koyulasma beyaz kureyi beyaz zeminden ayiriyor.
+// Mat govde: sol ust onden genis bir isik, karsi yan golgede. Kenar acik temada
+// koyulasip beyaz kureyi beyaz zeminden, koyuda isikli yanda aydinlanip grafiti
+// siyahtan ayiriyor.
 const BODY_FS = /* glsl */ `
   uniform vec3 uLit;
   uniform vec3 uShade;
   uniform vec3 uRim;
+  uniform float uDark;
   uniform vec3 uLight;
   varying vec3 vN;
   varying vec3 vV;
   void main() {
     vec3 n = normalize(vN);
-    vec3 col = mix(uShade, uLit, smoothstep(-0.35, 1.0, dot(n, uLight)));
+    float light = smoothstep(-0.35, 1.0, dot(n, uLight));
+    vec3 col = mix(uShade, uLit, light);
     float f = 1.0 - max(dot(n, normalize(vV)), 0.0);
-    gl_FragColor = vec4(mix(col, uRim, pow(f, 3.0) * 0.8), 1.0);
+    float rim = mix(pow(f, 3.0) * 0.8, pow(f, 4.0) * (0.12 + 0.88 * light), uDark);
+    gl_FragColor = vec4(mix(col, uRim, rim), 1.0);
   }
 `;
 
-// Kurenin arkasinda, ekrana bakan bir duzlemde golge: isik sol ust onde
-// oldugu icin sag alta kayik genis bir yumusak golge, bir de kenari saran
-// ince bir temas golgesi. Duzlem kurenin ortasindan geciyor; kurenin
+// Kurenin arkasinda, ekrana bakan bir duzlem. Acik temada golge: isik sol ust
+// onde oldugu icin sag alta kayik genis bir yumusak golge, bir de kenari saran
+// ince bir temas golgesi. Koyuda atmosfer: kenardan disari sonen, isikli yanda
+// guclenen bir parlti. Duzlem kurenin ortasindan geciyor; kurenin
 // kapladigi kismi derinlik testi sakliyor. Acik degradede bant olusmasin
 // diye bir bitlik gurultu.
-const SHADOW_VS = /* glsl */ `
+const HALO_VS = /* glsl */ `
   varying vec2 vP;
   void main() {
     vP = position.xy;
@@ -444,8 +495,10 @@ const SHADOW_VS = /* glsl */ `
   }
 `;
 
-const SHADOW_FS = /* glsl */ `
+const HALO_FS = /* glsl */ `
   uniform vec3 uColor;
+  uniform vec3 uLight;
+  uniform float uDark;
   uniform float uOpacity;
   uniform float uR;
   varying vec2 vP;
@@ -453,8 +506,15 @@ const SHADOW_FS = /* glsl */ `
     float soft = 1.0 - smoothstep(0.82, 1.32, length(vP / uR - vec2(0.05, -0.09)));
     float contact = 1.0 - smoothstep(1.0, 1.05, length(vP) / uR);
     float noise = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
-    float a = soft * soft * 0.14 + contact * 0.05 + (noise - 0.5) * 0.004;
-    gl_FragColor = vec4(uColor, max(a, 0.0) * uOpacity);
+    float shadow = max(soft * soft * 0.14 + contact * 0.05 + (noise - 0.5) * 0.004, 0.0) * uOpacity;
+
+    float r = length(vP) / uR;
+    float side = 0.5 + 0.5 * dot(vP / max(length(vP), 1.0), normalize(uLight.xy));
+    float air = exp(-max(r - 1.0, 0.0) * 7.0) * smoothstep(1.5, 1.1, r) * mix(0.04, 0.3, side * side);
+    air = max(air + (noise - 0.5) * 0.008, 0.0) * uOpacity;
+
+    // Carpilmis alfa: golge zemini ortuyor, atmosfer ona ekleniyor.
+    gl_FragColor = mix(vec4(uColor * shadow, shadow), vec4(uColor * air, 0.0), uDark);
   }
 `;
 
@@ -530,7 +590,6 @@ export function createGlobeScene(container, data, on) {
   }
   const maxPR = Math.min(window.devicePixelRatio || 1, 2);
   renderer.setPixelRatio(maxPR);
-  renderer.setClearColor(0xffffff, 1);
   renderer.domElement.style.width = "100%";
   renderer.domElement.style.height = "100%";
   renderer.domElement.style.display = "block";
@@ -543,7 +602,21 @@ export function createGlobeScene(container, data, on) {
 
   // Golgelendiriciler rengi dogrudan ekrana yaziyor; hex'ler dogrusal uzaya
   // cevrilmeden gitsin ki arayuzdeki CSS renkleriyle (ui.js) birebir ayni olsun.
-  const color = (hex) => new THREE.Color().setHex(hex, THREE.LinearSRGBColorSpace);
+  const setColor = (c, hex) => c.setHex(hex, THREE.LinearSRGBColorSpace);
+
+  // Temaya bagli degerler; malzemeler ayni nesneleri paylasiyor, setTheme tek
+  // yerden degistiriyor.
+  const tint = {};
+  for (const key of Object.keys(THEMES.light.color)) tint[key] = { value: new THREE.Color() };
+  const tone = {};
+  for (const key of Object.keys(THEMES.light.value)) tone[key] = { value: 0 };
+  function setTheme(name) {
+    const theme = THEMES[name] ?? THEMES.dark;
+    for (const key in tint) setColor(tint[key].value, theme.color[key]);
+    for (const key in tone) tone[key].value = theme.value[key];
+    renderer.setClearColor(theme.color.bg, 1);
+  }
+  setTheme("dark");
 
   const n = data.count;
   const morphUniforms = {
@@ -555,9 +628,9 @@ export function createGlobeScene(container, data, on) {
     uLight: { value: LIGHT },
   };
   const rampUniforms = {
-    uLow: { value: color(COLORS.low) },
-    uMid: { value: color(COLORS.mid) },
-    uHigh: { value: color(COLORS.high) },
+    uLow: tint.low,
+    uMid: tint.mid,
+    uHigh: tint.high,
   };
   const magUniforms = {
     uLogSpan: { value: Math.log(data.maxPop / 300) },
@@ -565,18 +638,17 @@ export function createGlobeScene(container, data, on) {
     uSel: { value: -1 },
     uCmp: { value: -1 },
   };
-  const cmpColor = { value: color(COLORS.compare) };
-  const inkColor = { value: color(COLORS.ink) };
   const prUniform = { value: maxPR };
 
-  // --- Kure govdesi ve golgesi ---
+  // --- Kure govdesi, golgesi ya da atmosferi ---
   const body = new THREE.Mesh(
     new THREE.SphereGeometry(R, 128, 96),
     new THREE.ShaderMaterial({
       uniforms: {
-        uLit: { value: color(COLORS.lit) },
-        uShade: { value: color(COLORS.shade) },
-        uRim: { value: color(COLORS.rim) },
+        uLit: tint.lit,
+        uShade: tint.shade,
+        uRim: tint.rim,
+        uDark: tone.dark,
         uLight: morphUniforms.uLight,
       },
       vertexShader: BODY_VS,
@@ -586,23 +658,26 @@ export function createGlobeScene(container, data, on) {
   body.renderOrder = 0;
   scene.add(body);
 
-  // Grupta degil: kure donerken golge yerinde kaliyor.
-  const shadow = new THREE.Mesh(
+  // Grupta degil: kure donerken isigin yonu yerinde kaliyor.
+  const halo = new THREE.Mesh(
     new THREE.PlaneGeometry(R * 3, R * 3),
     new THREE.ShaderMaterial({
       uniforms: {
-        uColor: { value: color(COLORS.shadow) },
+        uColor: tint.halo,
+        uLight: morphUniforms.uLight,
+        uDark: tone.dark,
         uOpacity: { value: 1 },
         uR: { value: R },
       },
-      vertexShader: SHADOW_VS,
-      fragmentShader: SHADOW_FS,
+      vertexShader: HALO_VS,
+      fragmentShader: HALO_FS,
       transparent: true,
+      premultipliedAlpha: true,
       depthWrite: false,
     }),
   );
-  shadow.renderOrder = 1;
-  scene.add(shadow);
+  halo.renderOrder = 1;
+  scene.add(halo);
 
   // --- Enlem/boylam cizgileri ---
   const grid = new THREE.LineSegments(
@@ -610,8 +685,8 @@ export function createGlobeScene(container, data, on) {
     new THREE.ShaderMaterial({
       uniforms: {
         ...morphUniforms,
-        uColor: { value: color(COLORS.grid) },
-        uAlpha: { value: 0.08 },
+        uColor: tint.grid,
+        uAlpha: tone.gridAlpha,
       },
       vertexShader: GRID_VS,
       fragmentShader: GRID_FS,
@@ -631,8 +706,9 @@ export function createGlobeScene(container, data, on) {
   const landMat = new THREE.ShaderMaterial({
     uniforms: {
       ...morphUniforms,
-      uColor: { value: color(COLORS.land) },
-      uAlpha: { value: 0.75 },
+      uColor: tint.land,
+      uAlpha: tone.landAlpha,
+      uShade: tone.landShade,
       uSize: { value: 2 },
     },
     vertexShader: LAND_VS,
@@ -687,18 +763,20 @@ export function createGlobeScene(container, data, on) {
       ...morphUniforms,
       ...rampUniforms,
       ...magUniforms,
-      uCmpColor: cmpColor,
-      uInk: inkColor,
+      uCmpColor: tint.compare,
+      uInk: tint.ink,
       uPR: prUniform,
       uDiscR: { value: DISC_R },
       uMinR: { value: 1 },
       uPpu: { value: 1 },
-      uFill: { value: 0.16 },
+      uFill: tone.fill,
+      uGlow: tone.glow,
       uAlpha: { value: 1 },
     },
     vertexShader: DISC_VS,
     fragmentShader: DISC_FS,
     transparent: true,
+    premultipliedAlpha: true,
     depthWrite: false,
   });
   const discs = new THREE.Mesh(disc.g, discMat);
@@ -717,8 +795,8 @@ export function createGlobeScene(container, data, on) {
       ...morphUniforms,
       ...rampUniforms,
       ...magUniforms,
-      uCmpColor: cmpColor,
-      uInk: inkColor,
+      uCmpColor: tint.compare,
+      uInk: tint.ink,
       uMaxH: { value: MAX_H },
       uWidth: { value: 2.4 },
       uSpike: { value: 0 },
@@ -742,7 +820,7 @@ export function createGlobeScene(container, data, on) {
   const trailMat = new THREE.ShaderMaterial({
     uniforms: {
       ...morphUniforms,
-      uColor: inkColor,
+      uColor: tint.ink,
       uYear: { value: ESTIMATE_YEAR },
       uSize: { value: 2.4 * maxPR },
     },
@@ -764,7 +842,8 @@ export function createGlobeScene(container, data, on) {
   const markerMat = new THREE.ShaderMaterial({
     uniforms: {
       ...morphUniforms,
-      uColor: inkColor,
+      uColor: tint.ink,
+      uPaper: tint.bg,
       uSize: { value: 16 * maxPR },
     },
     vertexShader: MARKER_VS,
@@ -866,7 +945,7 @@ export function createGlobeScene(container, data, on) {
 
   const distance = () => (st.dGlobe + (st.dMap - st.dGlobe) * st.e) / st.zoom;
   const pxPerUnit = () => st.height / (2 * distance() * tanHalf);
-  // Beyaz uzerinde 1 pikselden kucuk nokta kayboluyor.
+  // 1 pikselden kucuk nokta zeminde kayboluyor.
   const minDiscR = () => 1.1 / pxPerUnit();
 
   // --- Yansitma (secim, kart ve etiket konumu icin) ---
@@ -1197,10 +1276,10 @@ export function createGlobeScene(container, data, on) {
     }
     const s = Math.max(0.001, 1 - st.e * 1.6);
     body.scale.setScalar(s);
-    shadow.scale.setScalar(s);
-    shadow.material.uniforms.uOpacity.value = 1 - st.e;
+    halo.scale.setScalar(s);
+    halo.material.uniforms.uOpacity.value = 1 - st.e;
     body.visible = s > 0.002;
-    shadow.visible = body.visible;
+    halo.visible = body.visible;
 
     U.uMorph.value = st.e;
     U.uLon0.value = st.lon0;
@@ -1244,6 +1323,7 @@ export function createGlobeScene(container, data, on) {
 
   // --- Disari acilan arayuz ---
   return {
+    setTheme,
     setYear(year) {
       const inv = 1 / data.maxPop;
       for (let i = 0; i < n; i++) targets[i] = popAt(data, i, year) * inv;
@@ -1332,7 +1412,7 @@ export function createGlobeScene(container, data, on) {
       container.removeEventListener("pointerleave", onLeave);
       container.removeEventListener("wheel", onWheel);
       container.style.cursor = "";
-      for (const obj of [body, shadow, grid, land, discs, spikes, trail, marker]) {
+      for (const obj of [body, halo, grid, land, discs, spikes, trail, marker]) {
         obj.geometry.dispose();
         obj.material.dispose();
       }

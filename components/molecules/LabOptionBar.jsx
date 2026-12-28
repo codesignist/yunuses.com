@@ -10,19 +10,19 @@ const DARK = {
   hint: "border-white/10 text-white/60",
 };
 
-// Koyu sahnede cam, acik sahnede (Globe) beyaz tul; secili dugme acikta
-// murekkep rengi bir dolgu. ink: koyu ama altindan parlak renk gecen
-// sahneler (Flow, Camur) icin, cam orada yaziyi okunmaz birakiyordu.
+// dark: koyu sahnede cam. theme: sitenin temasina uyan sahnede (Globe) zemin
+// renginde bir tul, secili dugme ters renkte. ink: koyu ama altindan parlak renk gecen
+// sahneler (Flow, Patika) icin, cam orada yaziyi okunmaz birakiyordu.
 const TONES = {
   dark: DARK,
   ink: { ...DARK, bar: "bg-[#0b0d12]/75 border-white/10 rounded backdrop-blur-md" },
-  light: {
-    bar: "bg-white/80 border-black/[0.07] rounded-lg backdrop-blur-md",
+  theme: {
+    bar: "bg-bg/80 border-line rounded-lg backdrop-blur-md",
     button: "rounded-md",
     active: "bg-fg text-bg",
-    idle: "text-muted hover:text-fg hover:bg-black/[0.04]",
+    idle: "text-muted hover:text-fg hover:bg-fg/[0.06]",
     kbd: "bg-surface border-line text-faint",
-    kbdActive: "bg-white/15 border-white/20 text-white/70",
+    kbdActive: "bg-bg/15 border-bg/20 text-bg/70",
     hint: "border-line text-faint",
   },
 };
