@@ -1,78 +1,98 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import useLabKeys from "lib/useLabKeys";
 import LabOptionBar from "components/molecules/LabOptionBar";
 import { hasWebGL2, markWebGL2Unavailable, useWebGL2 } from "lib/webgl";
 
 const CUBE_HALF = 320;
 const CAM_DIST = 1400;
-const FOCAL_BASE = 1000;
+// Odak, sekil kisa kenarin yaklasik %80'ini kaplayacak sekilde pencereden
+// turetiliyor. Onceden 1000 pikselde sabitti: buyuk ekranda ortada kucuk
+// kaliyor, telefonda iki yandan tasiyordu.
+const FOCAL_PER_PX = 1.62;
 const POINTS = 200000;
 const WARMUP = 1000;
-// Toplamali karisimda cizgi basina opaklik carpani. WebGL cizgisi her
-// zaman bir aygit pikseli; eski 0.45-1 px'lik Canvas cizgileriyle ayni
-// yogunluga bununla ayarlaniyor.
-const LINE_GAIN = 0.6;
+// Toplamali karisimda cizgi basina isik, kisa kenari 800 aygit pikseli olan
+// ekrana gore. WebGL cizgisi her zaman bir aygit pikseli: sekil buyudukce
+// cizgiler seyrekleyip soluyor, isik ayni oranda artiriliyor.
+const LINE_GAIN = 0.2;
+// Yorungenin ustunde akan isiklar: denklemin zamanla nasil ilerledigi durgun
+// bir cizgide gorunmuyordu.
+const COMETS = 18;
+const COMET_GAP = POINTS / COMETS;
+const REVEAL_SECONDS = 2.6;
 const NEAR_D = CAM_DIST - CUBE_HALF * 2;
 const FAR_D = CAM_DIST + CUBE_HALF * 2;
 
 const ATTRACTORS = {
   lorenz: {
     label: "Lorenz",
-    rgb: [110, 200, 255],
+    // Yavas gectigi yerin rengi, hizli gectigi yerin rengi.
+    slow: 0x2a5bff,
+    fast: 0x7fe9ff,
+    gain: 0.55,
     dt: 0.005,
+    flow: 260,
     start: [0.1, 0, 0],
-    step: (x, y, z, dt) => {
-      const dx = 10 * (y - x);
-      const dy = x * (28 - z) - y;
-      const dz = x * y - (8 / 3) * z;
-      return [x + dx * dt, y + dy * dt, z + dz * dt];
-    },
+    f: (x, y, z) => [10 * (y - x), x * (28 - z) - y, x * y - (8 / 3) * z],
   },
   aizawa: {
     label: "Aizawa",
-    rgb: [255, 145, 215],
+    slow: 0x8a3dff,
+    fast: 0xff86c8,
+    gain: 0.8,
     dt: 0.01,
+    flow: 190,
     start: [0.1, 0, 0],
-    step: (x, y, z, dt) => {
+    f: (x, y, z) => {
       const a = 0.95;
       const b = 0.7;
       const c = 0.6;
       const d = 3.5;
       const e = 0.25;
       const f = 0.1;
-      const dx = (z - b) * x - d * y;
-      const dy = d * x + (z - b) * y;
-      const dz =
-        c + a * z - (z * z * z) / 3 - (x * x + y * y) * (1 + e * z) + f * z * x * x * x;
-      return [x + dx * dt, y + dy * dt, z + dz * dt];
+      return [
+        (z - b) * x - d * y,
+        d * x + (z - b) * y,
+        c + a * z - (z * z * z) / 3 - (x * x + y * y) * (1 + e * z) + f * z * x * x * x,
+      ];
     },
   },
   halvorsen: {
     label: "Halvorsen",
-    rgb: [255, 175, 100],
+    slow: 0xff3d1f,
+    fast: 0xffc861,
+    gain: 0.85,
     dt: 0.005,
+    flow: 260,
     start: [-1.48, -1.51, 2.04],
-    step: (x, y, z, dt) => {
+    f: (x, y, z) => {
       const a = 1.4;
-      const dx = -a * x - 4 * y - 4 * z - y * y;
-      const dy = -a * y - 4 * z - 4 * x - z * z;
-      const dz = -a * z - 4 * x - 4 * y - x * x;
-      return [x + dx * dt, y + dy * dt, z + dz * dt];
+      return [
+        -a * x - 4 * y - 4 * z - y * y,
+        -a * y - 4 * z - 4 * x - z * z,
+        -a * z - 4 * x - 4 * y - x * x,
+      ];
     },
   },
   thomas: {
     label: "Thomas",
-    rgb: [150, 240, 180],
+    slow: 0x0fae8c,
+    fast: 0xc8ff8a,
+    gain: 0.62,
     dt: 0.05,
+    flow: 150,
     start: [0.1, 0, 0],
-    step: (x, y, z, dt) => {
-      const b = 0.208186;
-      const dx = Math.sin(y) - b * x;
-      const dy = Math.sin(z) - b * y;
-      const dz = Math.sin(x) - b * z;
-      return [x + dx * dt, y + dy * dt, z + dz * dt];
+    // b = 0.208186 kaosun tam esigi: yorunge birkac halkaya kilitlenip hep
+    // ayni cizginin ustunden geciyor, orasi da beyaza yaniyordu.
+    f: (x, y, z) => {
+      const b = 0.18;
+      return [Math.sin(y) - b * x, Math.sin(z) - b * y, Math.sin(x) - b * z];
     },
   },
 };
@@ -80,12 +100,29 @@ const ATTRACTORS = {
 const ATTRACTOR_IDS = Object.keys(ATTRACTORS);
 const ATTRACTOR_OPTIONS = ATTRACTOR_IDS.map((id) => ({ id, label: ATTRACTORS[id].label }));
 
+// Dorduncu derece Runge-Kutta. Duz Euler adimi yorungeyi her turda biraz
+// disari itiyordu, sekil oldugundan sis cikiyordu.
+function rk4(f, x, y, z, h) {
+  const a = f(x, y, z);
+  const b = f(x + (a[0] * h) / 2, y + (a[1] * h) / 2, z + (a[2] * h) / 2);
+  const c = f(x + (b[0] * h) / 2, y + (b[1] * h) / 2, z + (b[2] * h) / 2);
+  const d = f(x + c[0] * h, y + c[1] * h, z + c[2] * h);
+  return [
+    x + (h / 6) * (a[0] + 2 * b[0] + 2 * c[0] + d[0]),
+    y + (h / 6) * (a[1] + 2 * b[1] + 2 * c[1] + d[1]),
+    z + (h / 6) * (a[2] + 2 * b[2] + 2 * c[2] + d[2]),
+  ];
+}
+
 function buildTrajectory(attractor) {
   const n = POINTS;
   const pos = new Float32Array(n * 3);
+  // Her noktanin sirasi ve hizi (0..1).
+  const info = new Float32Array(n * 2);
+  const { f, dt } = attractor;
   let [x, y, z] = attractor.start;
   for (let i = 0; i < WARMUP; i++) {
-    [x, y, z] = attractor.step(x, y, z, attractor.dt);
+    [x, y, z] = rk4(f, x, y, z, dt);
   }
   let minX = Infinity;
   let maxX = -Infinity;
@@ -94,7 +131,7 @@ function buildTrajectory(attractor) {
   let minZ = Infinity;
   let maxZ = -Infinity;
   for (let i = 0; i < n; i++) {
-    [x, y, z] = attractor.step(x, y, z, attractor.dt);
+    [x, y, z] = rk4(f, x, y, z, dt);
     pos[i * 3] = x;
     pos[i * 3 + 1] = y;
     pos[i * 3 + 2] = z;
@@ -115,17 +152,35 @@ function buildTrajectory(attractor) {
     pos[i + 1] = (pos[i + 1] - cy) * s;
     pos[i + 2] = (pos[i + 2] - cz) * s;
   }
-  return { positions: pos, count: n };
+  // Hiz dagilimi carpik: birkac uc deger butun yorungeyi tek renge
+  // sikistirmasin diye olcek %95'lik dilimden.
+  const speed = new Float32Array(n);
+  for (let i = 1; i < n; i++) {
+    const k = i * 3;
+    speed[i] = Math.hypot(pos[k] - pos[k - 3], pos[k + 1] - pos[k - 2], pos[k + 2] - pos[k - 1]);
+  }
+  speed[0] = speed[1];
+  const top = Float32Array.from(speed).sort()[Math.floor(n * 0.95)] || 1;
+  for (let i = 0; i < n; i++) {
+    info[i * 2] = i;
+    info[i * 2 + 1] = Math.min(1, speed[i] / top);
+  }
+  return { positions: pos, info, count: n };
 }
 
 // Cizgiler toplamali karisiyor: yorunge sik gectigi yerde renk birikip
 // beyaza dogru parliyor. Onceden derinlik 6 kovaya bolunup her kova tek
 // bir opaklikla ciziliyordu; burada opaklik her noktada surekli.
 const LINE_VS = `
+  attribute vec2 aInfo;
   uniform float uNearD;
   uniform float uFarD;
   varying float vNear;
+  varying float vIndex;
+  varying float vSpeed;
   void main() {
+    vIndex = aInfo.x;
+    vSpeed = aInfo.y;
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     vNear = 1.0 - clamp((-mv.z - uNearD) / (uFarD - uNearD), 0.0, 1.0);
     gl_Position = projectionMatrix * mv;
@@ -133,11 +188,52 @@ const LINE_VS = `
 `;
 
 const LINE_FS = `
-  uniform vec3 uColor;
+  uniform vec3 uSlow;
+  uniform vec3 uFast;
   uniform float uGain;
+  uniform float uReveal;
+  uniform float uHead;
+  uniform float uGap;
+  uniform float uTail;
+  uniform float uComet;
+  varying float vNear;
+  varying float vIndex;
+  varying float vSpeed;
+  void main() {
+    if (vIndex > uReveal) discard;
+    vec3 c = mix(uSlow, uFast, smoothstep(0.1, 0.95, vSpeed));
+    float a = (0.05 + vNear * vNear * 0.5) * uGain;
+    // Isigin ardindaki mesafe, adim cinsinden; her uGap adimda bir isik var.
+    float behind = mod(uHead - vIndex, uGap);
+    float comet = exp(-behind / uTail) * uComet;
+    // Acilista cizimin ucu da ayni isikla ilerliyor.
+    comet += exp(-(uReveal - vIndex) / 260.0) * 1.5 * step(uReveal, ${(POINTS - 1).toFixed(1)});
+    vec3 hot = mix(uFast, vec3(1.0), 0.55);
+    gl_FragColor = vec4(c * a + hot * comet * (0.35 + 0.65 * vNear) * 2.2, 1.0);
+  }
+`;
+
+const HEAD_VS = `
+  uniform float uSize;
+  uniform float uNearD;
+  uniform float uFarD;
   varying float vNear;
   void main() {
-    gl_FragColor = vec4(uColor, (0.04 + vNear * vNear * 0.42) * uGain);
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vNear = 1.0 - clamp((-mv.z - uNearD) / (uFarD - uNearD), 0.0, 1.0);
+    gl_PointSize = uSize * (0.55 + 0.9 * vNear);
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+const HEAD_FS = `
+  uniform vec3 uFast;
+  uniform float uComet;
+  varying float vNear;
+  void main() {
+    float d = length(gl_PointCoord - 0.5) * 2.0;
+    float a = exp(-d * d * 5.0) * smoothstep(1.0, 0.7, d);
+    gl_FragColor = vec4(mix(uFast, vec3(1.0), 0.6) * a * uComet * (0.5 + 1.5 * vNear), 1.0);
   }
 `;
 
@@ -199,7 +295,9 @@ export default function Attractors() {
     if (!webgl2 || !hasWebGL2()) return;
     let renderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true });
+      // Sahne cok ornekli composer hedefine ciziliyor, ekrana yalniz tam ekran
+      // ucgen gidiyor; tuvalin kendi MSAA'si bos yere bellek yerdi.
+      renderer = new THREE.WebGLRenderer({ antialias: false });
     } catch {
       markWebGL2Unavailable();
       return;
@@ -211,16 +309,24 @@ export default function Attractors() {
     renderer.domElement.style.display = "block";
     container.appendChild(renderer.domElement);
 
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, 1, 10, CAM_DIST * 4);
     camera.position.set(0, 0, CAM_DIST);
 
     const material = new THREE.ShaderMaterial({
       uniforms: {
-        uColor: { value: new THREE.Color() },
+        uSlow: { value: new THREE.Color() },
+        uFast: { value: new THREE.Color() },
         uNearD: { value: NEAR_D },
         uFarD: { value: FAR_D },
         uGain: { value: LINE_GAIN },
+        uReveal: { value: 0 },
+        uHead: { value: 0 },
+        uGap: { value: COMET_GAP },
+        uTail: { value: 60 },
+        uComet: { value: 0 },
       },
       vertexShader: LINE_VS,
       fragmentShader: LINE_FS,
@@ -229,6 +335,37 @@ export default function Attractors() {
       depthTest: false,
       depthWrite: false,
     });
+    const headMaterial = new THREE.ShaderMaterial({
+      uniforms: {
+        uFast: material.uniforms.uFast,
+        uComet: material.uniforms.uComet,
+        uNearD: material.uniforms.uNearD,
+        uFarD: material.uniforms.uFarD,
+        uSize: { value: 12 },
+      },
+      vertexShader: HEAD_VS,
+      fragmentShader: HEAD_FS,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthTest: false,
+      depthWrite: false,
+    });
+    const headGeometry = new THREE.BufferGeometry();
+    const headPositions = new THREE.BufferAttribute(new Float32Array(COMETS * 3), 3);
+    headPositions.setUsage(THREE.DynamicDrawUsage);
+    headGeometry.setAttribute("position", headPositions);
+
+    // Isik 8 bit yerine yarim float hedefte birikiyor: sik gecilen yerler
+    // kirpilmak yerine ton eslemeyle beyaza dogru yumusakca doyuyor.
+    const composer = new EffectComposer(
+      renderer,
+      new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }),
+    );
+    composer.addPass(new RenderPass(scene, camera));
+    const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.3, 0.5, 0.5);
+    composer.addPass(bloom);
+    const output = new OutputPass();
+    composer.addPass(output);
 
     // Donus matrisi elle yaziliyor: onceki Canvas 2D projeksiyonuyla
     // birebir ayni gorunum (baslangic acisi, surukleme yonu) korunsun diye.
@@ -237,8 +374,21 @@ export default function Attractors() {
     line.frustumCulled = false;
     line.visible = false;
     scene.add(line);
+    const heads = new THREE.Points(headGeometry, headMaterial);
+    heads.matrixAutoUpdate = false;
+    heads.frustumCulled = false;
+    heads.visible = false;
+    scene.add(heads);
+
+    function syncGain() {
+      const side = Math.min(state.width, state.height) * renderer.getPixelRatio();
+      const fit = Math.max(0.5, Math.min(2.4, side / 800));
+      material.uniforms.uGain.value = LINE_GAIN * attractorRef.current.gain * fit;
+    }
 
     let uploaded = null;
+    // Cizimin acilisi ve isiklarin yolu, saniye cinsinden.
+    let age = 0;
     function syncTrajectory() {
       const traj = trajRef.current;
       if (traj === uploaded) return;
@@ -249,18 +399,56 @@ export default function Attractors() {
       line.geometry = new THREE.BufferGeometry();
       if (!traj) {
         line.visible = false;
+        heads.visible = false;
         return;
       }
       line.geometry.setAttribute("position", new THREE.BufferAttribute(traj.positions, 3));
-      const [r, g, b] = attractorRef.current.rgb;
-      material.uniforms.uColor.value.setRGB(r / 255, g / 255, b / 255);
+      line.geometry.setAttribute("aInfo", new THREE.BufferAttribute(traj.info, 2));
+      const u = material.uniforms;
+      u.uSlow.value.setHex(attractorRef.current.slow);
+      u.uFast.value.setHex(attractorRef.current.fast);
+      syncGain();
+      u.uTail.value = attractorRef.current.flow * 0.3;
       line.visible = true;
+      heads.visible = true;
+      age = 0;
     }
 
-    // Eski projeksiyonda odak uzakligi piksel cinsinden sabitti; ayni
-    // olcegi tutmak icin gorus acisi yukseklik ve zoom'dan turetiliyor.
+    // Yorunge acilista bastan sona ciziliyor, sonra uzerinde isiklar akiyor.
+    // Hareketi azalt tercihinde ikisi de yok, sekil dogrudan duruyor.
+    function advance(dt) {
+      const traj = trajRef.current;
+      if (!traj) return;
+      age += dt;
+      const u = material.uniforms;
+      if (reduceMotion.matches) {
+        u.uReveal.value = traj.count;
+        u.uComet.value = 0;
+        return;
+      }
+      const t = Math.min(1, age / REVEAL_SECONDS);
+      u.uReveal.value = t < 1 ? (1 - Math.pow(1 - t, 2.2)) * (traj.count - 1) : traj.count;
+      u.uComet.value = Math.min(1, Math.max(0, (age - REVEAL_SECONDS) / 1.2));
+      const head = (age * attractorRef.current.flow) % COMET_GAP;
+      u.uHead.value = head;
+      for (let i = 0; i < COMETS; i++) {
+        const at = head + i * COMET_GAP;
+        const k = Math.min(traj.count - 2, Math.floor(at)) * 3;
+        const m = at - Math.floor(at);
+        const p = traj.positions;
+        headPositions.setXYZ(
+          i,
+          p[k] + (p[k + 3] - p[k]) * m,
+          p[k + 1] + (p[k + 4] - p[k + 1]) * m,
+          p[k + 2] + (p[k + 5] - p[k + 2]) * m,
+        );
+      }
+      headPositions.needsUpdate = true;
+    }
+
     function updateCamera() {
-      const fov = 2 * Math.atan(state.height / 2 / (FOCAL_BASE * state.zoom));
+      const focal = Math.min(state.width, state.height) * FOCAL_PER_PX * state.zoom;
+      const fov = 2 * Math.atan(state.height / 2 / focal);
       camera.fov = THREE.MathUtils.radToDeg(fov);
       camera.aspect = state.width / Math.max(1, state.height);
       camera.updateProjectionMatrix();
@@ -271,6 +459,10 @@ export default function Attractors() {
       state.width = Math.max(1, rect.width);
       state.height = Math.max(1, rect.height);
       renderer.setSize(state.width, state.height, false);
+      composer.setPixelRatio(renderer.getPixelRatio());
+      composer.setSize(state.width, state.height);
+      headMaterial.uniforms.uSize.value = 11 * renderer.getPixelRatio();
+      syncGain();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       overlay.width = Math.floor(state.width * dpr);
       overlay.height = Math.floor(state.height * dpr);
@@ -344,7 +536,8 @@ export default function Attractors() {
       if (chromeHiddenRef.current) return;
       drawGnomon();
       const traj = trajRef.current;
-      if (!traj) return;
+      // Dar ekranda etiket sol alttaki secenek cubugunun altina giriyordu.
+      if (!traj || state.width < 640) return;
       octx.fillStyle = "rgba(255,255,255,0.45)";
       octx.font = "11px ui-monospace, monospace";
       octx.textAlign = "right";
@@ -356,8 +549,9 @@ export default function Attractors() {
       );
     }
 
-    function render() {
+    function render(dt) {
       syncTrajectory();
+      advance(dt);
 
       const cy = Math.cos(state.yaw);
       const sy = Math.sin(state.yaw);
@@ -373,9 +567,11 @@ export default function Attractors() {
         0, 0, 0, 1,
       );
       line.matrixWorldNeedsUpdate = true;
+      heads.matrix.copy(line.matrix);
+      heads.matrixWorldNeedsUpdate = true;
 
       updateCamera();
-      renderer.render(scene, camera);
+      composer.render();
       drawOverlay();
     }
 
@@ -403,7 +599,7 @@ export default function Attractors() {
         state.vp *= decay;
       }
       state.pitch = Math.max(-1.45, Math.min(1.45, state.pitch));
-      render();
+      render(dt);
       raf = requestAnimationFrame(loop);
     }
     raf = requestAnimationFrame(loop);
@@ -505,6 +701,11 @@ export default function Attractors() {
       container.removeEventListener("wheel", onWheel);
       line.geometry.dispose();
       material.dispose();
+      headGeometry.dispose();
+      headMaterial.dispose();
+      bloom.dispose();
+      output.dispose();
+      composer.dispose();
       renderer.dispose();
       // Baglami hemen birak, GPU bellegi cop toplayiciyi beklemesin.
       renderer.forceContextLoss();

@@ -42,7 +42,7 @@
     "title": "Attractors",
     "tag": "Görsel",
     "date": "2026-05-25",
-    "description": "Lorenz, Aizawa, Halvorsen, Thomas garip çekicileri. Tek bir denklem 200 bin adımda kelebek ve çiçek formları çıkarıyor. WebGL ile çiziliyor, etkileşimli.",
+    "description": "Lorenz, Aizawa, Halvorsen, Thomas garip çekicileri. Tek bir denklem 200 bin adımda kelebek ve çiçek formları çıkarıyor. Üzerinde akan ışıklar yörüngenin zamanla nasıl ilerlediğini gösteriyor. Döndürüp yakınlaştırabilirsin.",
     "cover": "/lab/covers/attractors.webp",
     "shareImage": "/lab/covers/attractors.jpg",
     "prefetch": false
