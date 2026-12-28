@@ -97,7 +97,7 @@ export default async function PostPage({ params }) {
       <article className="w-full max-w-reading mx-auto">
         <header className="mb-12 animate-fade-in-up">
           <BackLink href="/blog">Blog</BackLink>
-          <h1 className="font-blog-serif mt-6 text-4xl font-semibold tracking-tight text-fg leading-tight max-md:text-3xl">
+          <h1 className="mt-6 text-4xl font-medium tracking-tight text-fg leading-tight max-md:text-3xl">
             {post.title}
           </h1>
           <div className="mt-6 flex items-baseline gap-3 text-meta text-faint">

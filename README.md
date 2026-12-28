@@ -133,7 +133,7 @@ yunuses.com
 
 - **Next.js** (App Router): uygulama çatısı
 - **Tailwind CSS 4**: stil sistemi, koyu/açık tema token'ları
-- **Geist, Geist Mono ve Source Serif 4**: `next/font` ile yüklenen tipografi; serif, yazı başlıkları ve blog metni için
+- **Geist ve Geist Mono**: `next/font` ile yüklenen tipografi; mono, küçük etiketler ve kod için
 - **three.js**: Lab'daki Globe, Dragon ve Attractors deneyleri; Flow ve Physarum doğrudan WebGL2 ile yazıldı
 - **Tabler Icons** (outline): ikonlar inline SVG olarak [components/atoms/icons.js](components/atoms/icons.js) registry'sinde tutulur
 - **remark / remark-gfm / remark-rehype / rehype-raw / rehype-stringify**: Markdown → HTML pipeline'ı; yazının içine yazılan HTML de işlenir

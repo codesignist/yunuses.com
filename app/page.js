@@ -144,7 +144,7 @@ export default function Home() {
             >
               <PostThumb post={latestPost} />
               <div className="flex-1 min-w-0">
-                <h2 className="font-blog-serif text-xl font-semibold tracking-tight text-fg leading-snug group-hover:text-fg/80 transition-colors">
+                <h2 className="text-xl font-medium tracking-tight text-fg leading-snug group-hover:text-fg/80 transition-colors">
                   {latestPost.title}
                 </h2>
                 <div className="mt-2 flex items-baseline gap-3 text-meta text-faint">
@@ -155,7 +155,7 @@ export default function Home() {
                   <span>{latestPost.readingTime} dk okuma</span>
                 </div>
                 {latestPost.summary && (
-                  <p className="font-blog-serif mt-3 text-body text-muted">
+                  <p className="mt-3 text-body text-muted">
                     {latestPost.summary}
                   </p>
                 )}
