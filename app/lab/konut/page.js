@@ -34,8 +34,8 @@ export default async function KonutPage() {
             Konut Fiyatları
           </h1>
           <p className="mt-3 text-body text-muted">
-            TCMB&apos;nin Konut Fiyat Endeksi, enflasyonla karşılaştırması ve önümüzdeki 24 ayın tahmini. Altta,
-            bugün almakla beklemek arasındaki farkı kendi rakamlarınla hesaplayabilirsin. Yatırım tavsiyesi değil,
+            TCMB&apos;nin Konut Fiyat Endeksi, enflasyonla karşılaştırması ve önümüzdeki 24 ayın tahmini. Altta
+            kendi evinin fiyatını ve kiranı yazıp tahmini kendi rakamlarınla görebilirsin. Yatırım tavsiyesi değil,
             karar verirken bakılacak bir gösterge seti.
           </p>
         </header>

@@ -27,3 +27,14 @@ export function unitStats({ price, rent }) {
     yieldTo: yieldRows[yieldRows.length - 1][0].slice(0, 4),
   };
 }
+
+// `months` ay boyunca odenen toplam kira. Kira, artis ayinda ve sonra her 12
+// ayda bir yukseliyor.
+export function rentPaid({ rent, growth, renewIn, months }) {
+  let total = 0;
+  for (let h = 1; h <= months; h++) {
+    const raises = h >= renewIn ? Math.floor((h - renewIn) / 12) + 1 : 0;
+    total += rent * (1 + growth) ** raises;
+  }
+  return total;
+}

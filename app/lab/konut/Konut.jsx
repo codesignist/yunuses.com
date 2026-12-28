@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useStoredValue, writeStored } from "lib/browserStore";
-import Decision from "./Decision";
+import Outlook from "./Outlook";
 import TimeChart from "./TimeChart";
 import { monthLabel, num, pct } from "./format";
 import { Legend, Section, Segmented, StatTile } from "./parts";
@@ -186,7 +186,7 @@ export default function Konut({ data }) {
       ? "Endeks, tahmin ve m² verisi doğrudan il için."
       : `TCMB fiyat endeksini il bazında yayımlamıyor. Endeks ve tahmin ${region.code} bölgesi için (${region.provinces.join(", ")}); m² fiyatı ve kirası il bazında.`;
 
-  const signals = buildSignals(region, unit, data);
+  const signals = buildSignals(region, unit);
   const f = region.forecast;
 
   return (
@@ -372,12 +372,12 @@ export default function Konut({ data }) {
       </Section>
 
       <Section
-        id="karar"
-        eyebrow="Al mı, bekle mi?"
-        title="Bugün almak mı, beklemek mi?"
-        intro="İki kişi aynı parayla başlıyor. Biri evi bugün alıyor. Diğeri parasını mevduatta tutup kira ödüyor ve aynı evi aylar sonra o günün fiyatıyla alıyor. Hesap, ikisinin servetini karşılaştırıyor. Fiyat ve kira kutularına kendi rakamlarını yazabilirsin; girdiklerin sadece bu tarayıcıda kalıyor."
+        id="hesap"
+        eyebrow="Kendi evin için"
+        title="Fiyatı ve kiranı yaz"
+        intro="Yukarıdaki tahmini senin rakamlarına uyguluyor: evin fiyatı önümüzdeki aylarda nereye gidebilir, bu sürede toplam ne kadar kira ödenir. Girdiklerin sadece bu tarayıcıda kalıyor."
       >
-        <Decision view={view} common={data} />
+        <Outlook view={view} common={data} />
       </Section>
 
       <Section id="sinyaller" eyebrow="Piyasa göstergeleri" title="Hangi yöne işaret ediyorlar?">
@@ -430,8 +430,7 @@ export default function Konut({ data }) {
         <div className="max-w-reading space-y-3 text-meta text-muted">
           <p>
             Veri: TCMB Elektronik Veri Dağıtım Sistemi (EVDS). Konut Fiyat Endeksi (Türkiye ve 19 bölge), il bazında
-            konut birim fiyatları ve kiraları, TÜFE (2025=100), konut kredisi ve mevduat faizleri, piyasa
-            katılımcılarının enflasyon beklentisi. TCMB yalnızca verinin sağlayıcısı; tahminler ve yorumlar bu sayfaya
+            konut birim fiyatları ve kiraları, TÜFE (2025=100), piyasa katılımcılarının enflasyon beklentisi. TCMB yalnızca verinin sağlayıcısı; tahminler ve yorumlar bu sayfaya
             ait, TCMB&apos;nin görüşü değil.
           </p>
           <p>
@@ -469,7 +468,7 @@ function Stance({ stance }) {
   );
 }
 
-function buildSignals(region, unit, data) {
+function buildSignals(region, unit) {
   const f = region.forecast;
   const realYoy = region.realYoy[region.realYoy.length - 1][1];
   const v = region.valuation;
@@ -498,26 +497,6 @@ function buildSignals(region, unit, data) {
     title: "Kira getirisi",
     text: `Brüt kira getirisi ${pct(y.yieldNow, 1)}. ${y.yieldFrom}-${y.yieldTo} ortalaması ${pct(y.yieldAvg, 1)}. Getiri ortalamanın üstündeyse ev, kirasına göre ucuz demektir.`,
     stance: y.yieldNow > y.yieldAvg * 1.1 ? "buy" : y.yieldNow < y.yieldAvg * 0.9 ? "wait" : "even",
-  });
-
-  const depNet = data.deposit.value * (1 - 0.175);
-  const depReal = (1 + depNet) / (1 + data.expectation.value) - 1;
-  const ownReal = f.real12 + y.yieldNow;
-  out.push({
-    id: "deposit",
-    title: "Paranın alternatif getirisi",
-    text: `3 aylık mevduat yıllık ${pct(data.deposit.value, 1)} (stopaj sonrası ${pct(depNet, 1)}). Beklenen enflasyonun üstünde reel ${pct(depReal, 1, true)}. Ev sahibi olmanın beklenen reel getirisi (fiyat artışı ve kira) ${pct(ownReal, 1, true)}.`,
-    stance: depReal > ownReal + 0.01 ? "wait" : depReal < ownReal - 0.01 ? "buy" : "even",
-  });
-
-  const rm = data.realMortgage;
-  const rmNow = rm[rm.length - 1][1];
-  const rmAvg = rm.reduce((s, [, x]) => s + x, 0) / rm.length;
-  out.push({
-    id: "credit",
-    title: "Kredi maliyeti",
-    text: `Konut kredisi faizi yıllık ${pct(data.mortgage.value, 1)}, beklenen enflasyonun ${pct(rmNow, 1)} üstünde. 2015'ten beri ortalama reel faiz ${pct(rmAvg, 1, true)}. Kredili alım için pahalı bir dönem; faizler düştüğünde fiyatlar genelde hızlanıyor.`,
-    stance: rmNow > rmAvg + 0.03 ? "wait" : rmNow < rmAvg - 0.03 ? "buy" : "even",
   });
 
   return out;
