@@ -87,6 +87,7 @@ yunuses.com
 │   ├── zero-to-hero          # mini ders sayfası (LessonsMap)
 │   ├── feed.xml              # RSS 2.0 endpoint
 │   ├── feed.json             # JSON Feed 1.1 endpoint
+│   ├── llms.txt              # dil modelleri için site özeti
 │   ├── opengraph-image.js    # dinamik OG görseli
 │   ├── icon.png              # favicon (scripts/generate-favicons.mjs üretir)
 │   ├── apple-icon.png
