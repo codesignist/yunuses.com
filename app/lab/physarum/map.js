@@ -1,5 +1,5 @@
-// Kirklareli haritasi: public/lab/patika/data.json'i cozer, vektor katmanlari
-// ekrana ve simulasyonun engel maskesine cizer. Bicim: scripts/_patika-encode.mjs.
+// Kirklareli haritasi: public/lab/physarum/data.json'i cozer, vektor katmanlari
+// ekrana ve simulasyonun engel maskesine cizer. Bicim: scripts/_physarum-encode.mjs.
 
 const COLORS = {
   land: "#07080b",
@@ -19,7 +19,7 @@ const RIVER_W = 7;
 const BRIDGE_W = 11;
 
 export async function loadMap(signal) {
-  const res = await fetch("/lab/patika/data.json", { signal });
+  const res = await fetch("/lab/physarum/data.json", { signal });
   if (!res.ok) throw new Error(`harita ${res.status}`);
   const raw = await res.json();
   const q = raw.q;

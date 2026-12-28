@@ -25,7 +25,7 @@ const toAgents = (s, max) => max * (0.08 + 0.92 * (s.density / 100));
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
-export default function Patika() {
+export default function Physarum() {
   const stageRef = useRef(null);
   const baseRef = useRef(null);
   const slimeRef = useRef(null);

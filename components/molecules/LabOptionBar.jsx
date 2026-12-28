@@ -12,7 +12,7 @@ const DARK = {
 
 // dark: koyu sahnede cam. theme: sitenin temasina uyan sahnede (Globe) zemin
 // renginde bir tul, secili dugme ters renkte. ink: koyu ama altindan parlak renk gecen
-// sahneler (Flow, Patika) icin, cam orada yaziyi okunmaz birakiyordu.
+// sahneler (Flow, Physarum) icin, cam orada yaziyi okunmaz birakiyordu.
 const TONES = {
   dark: DARK,
   ink: { ...DARK, bar: "bg-[#0b0d12]/75 border-white/10 rounded backdrop-blur-md" },

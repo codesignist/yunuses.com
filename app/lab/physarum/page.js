@@ -1,17 +1,17 @@
 import LabExitLink from "components/atoms/LabExitLink";
 import { experimentMetadata } from "../experimentMetadata";
 import ExperimentSchemas from "../ExperimentSchemas";
-import Patika from "./Patika";
+import Physarum from "./Physarum";
 
-export const metadata = experimentMetadata("patika");
+export const metadata = experimentMetadata("physarum");
 
-export default function PatikaPage() {
+export default function PhysarumPage() {
   return (
     <main id="main" data-lab-stage className="fixed inset-0 bg-[#07080b]">
-      <ExperimentSchemas slug="patika" />
+      <ExperimentSchemas slug="physarum" />
       <LabExitLink />
 
-      <Patika />
+      <Physarum />
     </main>
   );
 }
