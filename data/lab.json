@@ -52,7 +52,7 @@
     "title": "Flow",
     "tag": "Görsel",
     "date": "2026-05-10",
-    "description": "WebGL2 üzerine yazılmış minimal bir akışkan simülasyonu. Tayf, Lav, Buz ve Kaos olmak üzere dört farklı renk modu var. Mouse veya dokunmatikle çalışır.",
+    "description": "Mürekkep gibi kıvrılan, girdaplara ayrılan bir akışkan simülasyonu. Tayf, Lav, Buz ve Kaos olmak üzere dört farklı renk modu var. Mouse veya dokunmatikle boyarsın, dokunmazsan kendi kendine akar.",
     "cover": "/lab/covers/flow.webp",
     "shareImage": "/lab/covers/flow.jpg"
   },
