@@ -49,14 +49,15 @@ export default function AvatarLink() {
         aria-expanded={origin !== null}
         className="rounded-full shrink-0 inline-block animate-fade-in-up cursor-pointer"
       >
+        {/* Boyut sabit: "auto" iken foto inene kadar yer ayrılmıyor, altındaki
+            metin aşağı kayıyordu; ölçü de ekran yoğunluğuna göre değişiyordu. */}
         <Image
           src="/avatar.webp"
-          width={88}
-          height={88}
+          width={128}
+          height={128}
           alt="Yunus Eş"
           priority
-          className="rounded-full object-cover block"
-          style={{ width: "auto", height: "auto" }}
+          className="size-24 max-md:size-32 rounded-full object-cover block"
         />
       </button>
       {origin && (
