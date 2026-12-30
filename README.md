@@ -84,7 +84,7 @@ yunuses.com
 │   ├── api
 │   │   └── markdown          # sayfaların markdown karşılığı (proxy.js buraya yönlendirir)
 │   ├── blog                  # blog index + [slug] dinamik sayfa ve yazı OG görseli
-│   ├── lab                   # deneyler: physarum, konut, globe, dragon, attractors, flow, 3d-ping-pong
+│   ├── lab                   # deneyler: 3d-saat, physarum, konut, globe, dragon, attractors, flow, 3d-ping-pong
 │   ├── zero-to-hero          # mini ders sayfası (LessonsMap)
 │   ├── feed.xml              # RSS 2.0 endpoint
 │   ├── feed.json             # JSON Feed 1.1 endpoint
@@ -136,7 +136,7 @@ yunuses.com
 - **Next.js** (App Router): uygulama çatısı
 - **Tailwind CSS 4**: stil sistemi, koyu/açık tema token'ları
 - **Geist ve Geist Mono**: `next/font` ile yüklenen tipografi; mono, küçük etiketler ve kod için
-- **three.js**: Lab'daki Globe, Dragon ve Attractors deneyleri; Flow ve Physarum doğrudan WebGL2 ile yazıldı
+- **three.js**: Lab'daki 3D Saat, Globe, Dragon ve Attractors deneyleri; Flow ve Physarum doğrudan WebGL2 ile yazıldı
 - **Tabler Icons** (outline): ikonlar inline SVG olarak [components/atoms/icons.js](components/atoms/icons.js) registry'sinde tutulur
 - **remark / remark-gfm / remark-rehype / rehype-raw / rehype-stringify**: Markdown → HTML pipeline'ı; yazının içine yazılan HTML de işlenir
 - **rehype-parse / rehype-remark**: sayfaları ajanlar için markdown'a geri çevirir

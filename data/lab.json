@@ -1,5 +1,15 @@
 [
   {
+    "slug": "3d-saat",
+    "title": "3D Saat",
+    "tag": "Görsel",
+    "date": "2026-12-30",
+    "description": "Gerçekten çalışan mekanik bir saat. Balans saniyede beş kez vuruyor, ibreleri birbirine geçen çarklar döndürüyor. Elinde çevirip arkasına bakabilir, parçalarına ayırabilir, saate tik sesini veren mekanizmayı ağır çekimde izleyebilirsin.",
+    "cover": "/lab/covers/3d-saat.webp",
+    "shareImage": "/lab/covers/3d-saat.jpg",
+    "prefetch": false
+  },
+  {
     "slug": "physarum",
     "title": "Physarum",
     "tag": "Simülasyon",

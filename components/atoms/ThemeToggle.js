@@ -7,8 +7,8 @@ import { applyTheme, useTheme } from "lib/theme";
 const LIGHT_QUERY = "(prefers-color-scheme: light)";
 
 // Deneylerin cogu kendi sabit zemininde; tema dugmesi orada ise yaramiyor.
-// Globe ve Konut sitenin temasina uyuyor, onlarda duruyor.
-const FIXED_STAGE = /^\/lab\/(?!(?:globe|konut)\/?$)[^/]/;
+// 3D Saat, Globe ve Konut sitenin temasina uyuyor, onlarda duruyor.
+const FIXED_STAGE = /^\/lab\/(?!(?:3d-saat|globe|konut)\/?$)[^/]/;
 
 function storedTheme() {
   try {
